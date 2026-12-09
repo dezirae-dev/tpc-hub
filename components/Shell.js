@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 const NAV = [
   { items: [['/', 'Today'], ['/tasks', 'Home Base', 'homebase']] },
   { label: 'Marketing', items: [['/approvals', 'Ad approvals', 'approvals'], ['/content', 'Content', 'content'], ['/brainstorm', 'Brainstorm']] },
-  { label: 'Leads & reports', items: [['/leads', 'Leads', 'leads'], ['/sources', 'Sources & costs'], ['/traffic', 'Traffic'], ['/performance', 'My performance']] },
+  { label: 'Leads & reports', items: [['/leads', 'Leads', 'leads'], ['/sources', 'Sources & costs'], ['/traffic', 'Traffic']] },
 ];
 const PAGES = NAV.flatMap(g => g.items.map(([href, label]) => ({ href, label })));
 
