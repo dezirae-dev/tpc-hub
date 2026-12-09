@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Base</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Home Base, moved into the TPC Hub from Jordana's Claude artifact. Same page; storage is the hub's (/api/homebase). */
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#0e1925);--card:light-dark(#fffdf9,#162536);--ink:light-dark(#13243a,#e8eef3);--mute:light-dark(#5b6878,#9db0c1);--line:light-dark(#e3d9c7,#25384c);--now:light-dark(#2c7a6e,#6cc4b4);--next:light-dark(#a87a2e,#e2b96a);--later:light-dark(#6f7c8a,#97a6b5);--red:light-dark(#c4402a,#ff7d66);--bar:#13243a;--soft:light-dark(#ebe3d4,#1d2f43)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--now);outline-offset:2px}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.btn.pri{background:var(--now);border-color:var(--now);color:#fff}
+.btn.ghost{background:none;border-color:transparent;color:var(--mute)}
+input,select,textarea{font-size:16px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;min-height:40px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;color:#fff;white-space:nowrap}
+.own{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--oc);white-space:nowrap}
+.own::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--oc)}
+select.own{border:2px solid var(--oc);min-height:36px;padding:2px 8px}
+.p-Now{background:var(--now)}.p-Next{background:var(--next)}.p-Later{background:var(--later)}.p-{background:var(--line);color:var(--mute)}
+.muted{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--bar);color:#f3efe6;padding:18px max(4vw,16px) 0}
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:baseline;justify-content:space-between}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
+.remind{margin:6px 0 0;color:#b9d8d1;font-size:15px;font-weight:500}
+.stats{display:flex;gap:18px;font-size:14px;color:#cfd7df}
+.stats b{display:block;font-size:24px;color:#fff;line-height:1.1}
+.stats .alert b{color:#ff9a86}
+nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+nav a{flex:none;color:#cfd7df;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:700;font-size:15px}
+nav a.on{background:var(--bg);color:var(--ink)}
+nav a .n[hidden]{display:none}nav a .n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:99px;background:#d9553b;color:#fff;font-size:12px;text-align:center}
+main{padding:22px max(4vw,16px) 60px;max-width:1500px;margin:0 auto}
+#note{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:var(--soft);font-size:14px}
+#note:empty{display:none}
+.bucks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+.chip{min-height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;align-items:start}
+.area{background:var(--soft);border-radius:14px;padding:14px}
+.area h2{font-size:18px;margin:0 0 6px}
+.stitle{border:0;background:none;padding:0;font:inherit;font-weight:inherit;color:inherit;text-align:left;cursor:pointer;min-height:32px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.stitle:hover{text-decoration-color:currentColor}
+.dbadge{font-size:12px;font-weight:700;color:var(--now)}
+.files{display:grid;gap:6px;margin-top:6px}
+.file{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.file a{font-weight:600;color:var(--ink);flex:1;overflow-wrap:anywhere}
+.file .k{font-size:11px;font-weight:800;color:var(--mute);background:var(--soft);border-radius:6px;padding:2px 6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap}
+.rm{border:0;background:none;color:var(--mute);font-size:16px;font-weight:700;min-height:32px;min-width:32px;cursor:pointer}
+.rm:hover{color:var(--red)}
+.area h2.dhead{display:flex}
+.ck{display:inline-flex;gap:6px;align-items:center;font-size:14px;min-height:32px;cursor:pointer}
+.ck input{min-height:0;width:18px;height:18px}
+.tree{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.mem{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.mem .sum{flex:1 1 200px;font-size:13px;color:var(--mute)}
+#shareBtn{background:#f3efe6;color:#13243a;border:0}
+.cat{margin-top:12px}
+.cat h3{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+.cat h3 button{border:0;background:none;color:var(--now);font-weight:700;font-size:13px;min-height:32px}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 0 var(--line)}
+.card:hover{border-color:var(--mute)}
+.card .t{font-weight:700;font-size:15px;line-height:1.3}
+.card .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:13px;color:var(--mute)}
+.card.done .t{text-decoration:line-through;color:var(--mute)}
+.prog{height:6px;background:var(--soft);border-radius:9px;margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--now)}
+.lock{font-size:12px;font-weight:700;color:var(--next)}
+.over{color:var(--red);font-weight:700}
+.empty{color:var(--mute);font-size:13px;margin:0 0 4px}
+.drop{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:22px}
+.drop h2,.ilist h2{font-size:20px;margin:0 0 4px}
+.drop textarea{width:100%;min-height:120px;margin:10px 0;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.idea{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;display:grid;gap:8px}
+.idea .ti{font-weight:700;width:100%}
+.idea .sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.src{font-size:12px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.col{background:var(--soft);border-radius:14px;padding:12px;min-height:200px;border:2px dashed transparent}
+.col.over-drop{border-color:var(--now)}
+.col h2{font-size:20px;margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.col .card{cursor:grab}
+.where{font-size:12px;color:var(--mute);margin-bottom:2px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.grp h2{font-size:17px;margin:22px 0 8px}
+.trow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.trow input[type=checkbox]{width:22px;height:22px;min-height:0}
+.trow .tt{font-weight:600}
+.trow .tp{font-size:13px;color:var(--mute);background:none;border:0;padding:0;text-align:left;text-decoration:underline;min-height:0}
+.trow .td{font-size:13px;white-space:nowrap;text-align:right}
+#drawer{position:fixed;inset:0;display:none;z-index:20}
+#drawer.open{display:block}
+#drawer .scrim{position:absolute;inset:0;background:rgba(10,18,28,.45)}
+#drawer .panel{position:absolute;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);overflow-y:auto;padding:20px;box-shadow:-8px 0 30px rgba(0,0,0,.2)}
+.panel label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 4px}
+.panel input[type=text],.panel textarea,.panel select{width:100%}
+.panel .title{font-size:20px;font-weight:800}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.seg button.on{color:#fff;border-color:transparent}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.three{grid-template-columns:minmax(0,1fr)}}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.task input[type=checkbox]{width:22px;height:22px;min-height:0}
+.task .tsub{grid-column:2/4;display:flex;gap:8px;flex-wrap:wrap}
+.task .tsub select,.task .tsub input{min-height:36px;font-size:14px;padding:4px 8px}
+.task.dn .tname{text-decoration:line-through;color:var(--mute)}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <h1>Home Base</h1>
+      <p class="remind">Buckets are for building the business. Running it, like leads and daily follow-up, lives in FUB.</p>
+    </div>
+    <div class="row" style="gap:18px"><div class="stats" id="stats"></div><button id="shareBtn" class="btn" data-act="share" hidden>Sharing</button></div>
+  </div>
+  <nav id="nav">
+    <a href="#map" data-v="map">Map</a>
+    <a href="#inbox" data-v="inbox">Ideas Inbox<span class="n" id="inboxN" hidden></span></a>
+    <a href="#priorities" data-v="priorities">Now / Next / Later</a>
+    <a href="#tasks" data-v="tasks">My Tasks</a>
+  </nav>
+</header>
+<main>
+<p id="note">Loading the board…</p>
+<section id="v-map" hidden></section>
+<section id="v-inbox" hidden></section>
+<section id="v-priorities" hidden></section>
+<section id="v-tasks" hidden></section>
+</main>
+<div id="drawer" aria-hidden="true"><div class="scrim" data-act="close"></div><div class="panel" role="dialog" aria-label="Project" id="panel"></div></div>
+<script src="/homebase-shim.js"></script>
+<script>
+{
+const DEF={
+ TPC:{label:'TPC',areas:{Marketing:['Social Content','Paid Ads','Podcast','PR & Partnerships','Website & SEO'],Sales:['Lead Conversion','Client Experience'],Team:['Training','Recruiting'],Systems:['CRM & Lead Systems','Dashboards & Reporting','AI & Automation']}},
+ PL:{label:'Premier Listings',areas:{Marketing:['Social Content','Listing Marketing','PR','Website & SEO'],Sales:['Listing Presentations','Resale Buyer Leads','Referrals'],Team:['Training','Recruiting'],Systems:['CRM & Lead Systems','Dashboards & Reporting','AI & Automation']}},
+ OFFICE:{label:'Office / Admin',priv:true,areas:{'Office / Admin':['Delray Office','Wilton Manors Office','Finances']}}};
+const TAX=JSON.parse(JSON.stringify(DEF));
+const PRI=['Now','Next','Later'];
+let ACCESS={members:[]},accessLoaded=false,myId=null,me=null,userNS=null;
+const COLORS=['light-dark(#2f8a4e,#6fd08f)','light-dark(#7b4fc4,#b69af0)','light-dark(#c06a14,#f0a85a)','light-dark(#0f7f90,#5fcfe0)','light-dark(#8a5a2b,#d0a070)'];
+const people=()=>[...new Set(['Jordana','Dez','Jordan',...ACCESS.members.map(m=>m.label).filter(Boolean)])];
+function ocol(o){if(o==='Jordana')return 'light-dark(#b8326a,#f07aa8)';if(o==='Dez')return 'light-dark(#2563a8,#7fb2ef)';if(o==='Jordan')return 'light-dark(#2f8a4e,#6fd08f)';const i=ACCESS.members.filter(m=>m.label!=='Dez'&&m.label!=='Jordan').findIndex(m=>m.label===o);return i>=0?COLORS[i%COLORS.length]:'light-dark(#8a96a3,#7d8b99)'}
+function applyTax(d){if(!d||!d.b)return;for(const k of Object.keys(DEF)){if(Array.isArray(d.b[k]))TAX[k].areas=Object.fromEntries(d.b[k].map(x=>[String(x.a),(Array.isArray(x.c)?x.c:[]).map(String)]))}}
+const taxDoc=()=>({b:Object.fromEntries(Object.keys(TAX).map(k=>[k,Object.entries(TAX[k].areas).map(([a,c])=>({a,c}))]))});
+const isFull=()=>isOwner||!!(me&&me.scope.includes('*'));
+function bucketVisible(b){return isOwner||(!TAX[b].priv&&!!me&&(me.scope.includes('*')||me.scope.some(k=>k===b||k.startsWith(b+'|'))))}
+function inScope(b,a,c){if(isOwner)return true;if(!me||!TAX[b]||TAX[b].priv)return false;if(me.scope.includes('*'))return true;return me.scope.some(k=>k===b||k===b+'|'+a||(!!c&&k===b+'|'+a+'|'+c))}
+function areaVisible(b,a){return inScope(b,a)||(!!me&&me.scope.some(k=>k.startsWith(b+'|'+a+'|')))}
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const fmt=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+const opts=(list,cur,blank)=>(blank!=null?`<option value="">${esc(blank)}</option>`:'')+list.map(v=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(v)}</option>`).join('');
+const validBucket=b=>TAX[b]?b:'TPC';
+
+let db=null,isOwner=false,canWrite=true,sample=null,assets=null;
+const KINDS=['projects','tasks','ideas','sections'];
+const raw={};let S={projects:[],tasks:[],ideas:[],sections:[]};
+let openShare=false,shareEdit=null;
+let view='map',bucket='TPC',prFilter='ALL',who='Jordana',showDone=false,openId=null,draft=null,delArm=null,openSec=null;
+const ownSt=o=>`style="--oc:${ocol(o)}"`;
+const ownPill=o=>`<span class="own" ${ownSt(o)}>${esc(people().includes(o)?o:'Unassigned')}</span>`;
+const secKey=(b,a,c)=>[b,a,c].filter(Boolean).join('__').replace(/[^A-Za-z0-9_-]+/g,'-');
+const visible=p=>!p.done||p.afterDone==='show'||showDone;
+const TYPES={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',mp4:'video/mp4',webm:'video/webm',csv:'text/csv',md:'text/markdown',json:'application/json',txt:'text/plain'};
+const spaces=()=>isOwner?['s','v']:['s'];
+const col=(sp,k)=>db.collection((sp==='v'?'vault/j/':'')+k);
+const strip=o=>{const {id,sp,...r}=o;return r};
+const note=t=>{$('#note').textContent=t||''};
+
+function merge(){const all={};for(const k of KINDS)all[k]=spaces().flatMap(sp=>raw[sp+':'+k]||[]);
+ S.projects=all.projects.filter(p=>inScope(validBucket(p.bucket),p.area,p.category));const ids=new Set(S.projects.map(p=>p.id));
+ S.tasks=all.tasks.filter(t=>ids.has(t.projectId));S.ideas=isFull()?all.ideas:all.ideas.filter(i=>(myId&&i.createdBy===myId)||(i.category&&inScope(validBucket(i.bucket),i.area,i.category)));
+ S.sections=all.sections;S.all=all;
+ if(!isOwner&&accessLoaded&&!me)note(myId?'You don’t have access to any buckets yet. Ask Jordana to add you.':'Pick who you are in the hub sidebar to see the board.');render()}
+function subscribe(){
+ let timer=setTimeout(()=>note('The board can’t be reached yet. It will fill in as soon as it connects.'),10000);
+ db.doc('config/taxonomy').onSnapshot(d=>{if(d.exists)applyTax(d.data());merge()},()=>{});
+ db.doc('config/access').onSnapshot(d=>{const v=d.exists?d.data():{};ACCESS={members:Array.isArray(v.members)?v.members.filter(m=>m&&typeof m.id==='string').map(m=>({id:m.id,label:String(m.label||'').slice(0,40),scope:Array.isArray(m.scope)?m.scope.map(String):[]})):[]};
+  accessLoaded=true;me=isOwner?null:ACCESS.members.find(m=>m.id===myId)||null;if(me&&who==='Jordana'&&!isOwner)who=me.label||'All';merge()},()=>{accessLoaded=true});
+ for(const sp of spaces())for(const k of KINDS){
+  col(sp,k).onSnapshot(snap=>{raw[sp+':'+k]=snap.docs.map(d=>({...d.data(),id:d.id,sp}));if(!snap.metadata.fromCache){clearTimeout(timer);if($('#note').textContent.startsWith('Loading')||$('#note').textContent.startsWith('The board'))note('')}merge()},e=>{clearTimeout(timer);note('The board stopped syncing. Reload the page to reconnect.')});
+ }
+}
+async function put(kind,item,patch){
+ if(!canWrite){note('You have view-only access to this board.');return}
+ const data={...strip(item),...patch,updated:Date.now()};
+ try{await col(item.sp,kind).doc(item.id).set(data)}catch(e){fail(e)}
+}
+async function create(kind,sp,data){
+ if(!canWrite){note('You have view-only access to this board.');return null}
+ const ref=col(sp,kind).doc();
+ try{await ref.set({...data,created:Date.now(),updated:Date.now()});return ref.id}catch(e){fail(e);return null}
+}
+async function remove(kind,item){try{await col(item.sp,kind).doc(item.id).delete()}catch(e){fail(e)}}
+function fail(e){if(e&&e.code==='invalid_argument'){note('Only Jordana can change that.')}else note('That change did not save ('+(e&&e.code||'error')+'). Try again.')}
+async function moveSpace(p,sp){
+ if(p.sp===sp)return;const tasks=S.tasks.filter(t=>t.projectId===p.id&&t.sp===p.sp);
+ try{await col(sp,'projects').doc(p.id).set({...strip(p),updated:Date.now()});
+  for(const t of tasks){await col(sp,'tasks').doc(t.id).set(strip(t));await col(t.sp,'tasks').doc(t.id).delete()}
+  await col(p.sp,'projects').doc(p.id).delete()}catch(e){fail(e)}
+}
+
+const tasksOf=p=>S.tasks.filter(t=>t.projectId===p.id);
+const progress=p=>{const t=tasksOf(p);return t.length?Math.round(100*t.filter(x=>x.done).length/t.length):0};
+const visibleBuckets=()=>Object.keys(TAX).filter(bucketVisible);
+function cardHTML(p,where){
+ const t=tasksOf(p),dn=t.filter(x=>x.done).length,late=p.target&&p.target<today()&&!p.done;
+ return `<button class="card${p.done?' done':''}" data-act="open" data-id="${esc(p.id)}" draggable="${view==='priorities'}"${p.owner?` style="border-left:5px solid ${ocol(p.owner)}"`:''}>${where?`<div class="where">${esc(TAX[validBucket(p.bucket)].label)} · ${esc(p.category)}</div>`:''}<div class="t">${esc(p.title)}</div>
+ <div class="meta">${p.done?'<span class="dbadge">Completed</span>':`<span class="pill p-${esc(p.priority||'')}">${esc(p.priority||'No tag')}</span>`}${p.owner?ownPill(p.owner):''}${p.files&&p.files.length?`<span>${p.files.length} file${p.files.length>1?'s':''}</span>`:''}${p.target&&!p.done?`<span class="${late?'over':''}">${late?'Late · ':'Target '}${esc(fmt(p.target))}</span>`:''}${t.length?`<span>${dn}/${t.length} tasks</span>`:''}${p.sp==='v'?'<span class="lock">Private</span>':''}</div>
+ ${t.length?`<div class="prog"><i style="width:${progress(p)}%"></i></div>`:''}</button>`;
+}
+function renderStats(){
+ const now=S.projects.filter(p=>p.priority==='Now'&&!p.done).length,od=S.tasks.filter(t=>!t.done&&t.due&&t.due<today()).length;
+ $('#stats').innerHTML=`<div><b>${now}</b>Now projects</div><div><b>${S.ideas.length}</b>Ideas to sort</div><div class="${od?'alert':''}"><b>${od}</b>Overdue tasks</div>`;
+ const n=$('#inboxN');n.hidden=!S.ideas.length;n.textContent=S.ideas.length;
+}
+function renderMap(){
+ if(!visibleBuckets().includes(bucket))bucket='TPC';
+ const B=TAX[bucket];
+ const ps=S.projects.filter(p=>validBucket(p.bucket)===bucket&&visible(p));
+ $('#v-map').innerHTML=`<div class="bucks">${visibleBuckets().map(b=>`<button class="chip${b===bucket?' on':''}" data-act="bucket" data-b="${b}">${esc(TAX[b].label)}</button>`).join('')}
+ <label class="muted" style="margin-left:auto;display:flex;gap:6px;align-items:center"><input type="checkbox" data-act="showdone" ${showDone?'checked':''} style="min-height:0;width:18px;height:18px"> Show hidden completed</label></div>
+ <p class="muted" style="margin:-8px 0 8px">Click any area or category name to open its overview and files.</p>
+ <div class="legend" style="margin:0 0 14px">${people().map(ownPill).join('')}</div>
+ <div class="areas">${Object.entries(B.areas).filter(([a])=>areaVisible(bucket,a)).map(([a,cats])=>`<div class="area"><h2 class="dhead"><button class="stitle" data-act="sec" data-a="${esc(a)}">${esc(a)}</button>${isOwner?`<button class="rm" data-act="rmarea" data-a="${esc(a)}" aria-label="Remove area">${delArm==='a|'+a?'Confirm remove':'×'}</button>`:''}</h2>${cats.filter(c=>inScope(bucket,a,c)).map(c=>{const list=ps.filter(p=>p.area===a&&p.category===c).sort((x,y)=>(x.done-y.done)||PRI.indexOf(x.priority)-PRI.indexOf(y.priority));
+  return `<div class="cat"><h3><button class="stitle" data-act="sec" data-a="${esc(a)}" data-c="${esc(c)}">${esc(c)}</button><span>${isOwner?`<button class="rm" data-act="rmcat" data-a="${esc(a)}" data-c="${esc(c)}" aria-label="Remove category">${delArm==='c|'+a+'|'+c?'Confirm remove':'×'}</button>`:''}<button data-act="newp" data-a="${esc(a)}" data-c="${esc(c)}">+ Project</button></span></h3>${list.length?list.map(p=>cardHTML(p)).join(''):'<p class="empty">Nothing here yet</p>'}</div>`}).join('')}${isOwner?`<form class="addcat row" data-a="${esc(a)}"><input name="n" placeholder="New category" style="flex:1 1 120px;min-height:36px;font-size:14px"><button class="btn" style="min-height:36px">Add</button></form>`:''}</div>`).join('')}
+ ${isOwner?`<div class="area" style="background:none;border:2px dashed var(--line)"><h2>Add an area</h2><form class="addarea row"><input name="n" placeholder="e.g. Partnerships" style="flex:1 1 140px"><button class="btn">Add area</button></form></div>`:''}</div>`;
+}
+function bucketSel(item,kind){
+ const b=validBucket(item.bucket),A=TAX[b].areas,a=A[item.area]?item.area:'',cats=a?A[a].filter(c=>inScope(b,a,c)):[];
+ return `<select data-f="bucket" data-k="${kind}" aria-label="Bucket">${visibleBuckets().map(x=>`<option value="${x}"${x===b?' selected':''}>${esc(TAX[x].label)}</option>`).join('')}</select>
+ <select data-f="area" data-k="${kind}" aria-label="Area">${opts(Object.keys(A).filter(x=>areaVisible(b,x)),a,'Area…')}</select>
+ <select data-f="category" data-k="${kind}" aria-label="Category">${opts(cats,item.category,'Category…')}</select>`;
+}
+function renderInbox(){
+ const ideas=[...S.ideas].sort((a,b)=>(b.created||0)-(a.created||0));
+ $('#v-inbox').innerHTML=`<div class="drop"><h2>Drop meeting notes</h2><p class="muted">Paste a transcript or rough notes. Claude pulls out every idea and suggests where it belongs.</p>
+ <textarea id="mtxt" placeholder="Paste the Voice Memos transcript or your notes here"></textarea>
+ <div class="row"><button class="btn pri" data-act="extract" ${sample?'':'disabled'}>Pull out ideas</button><span class="muted" id="xstat">${sample?'':'Idea extraction needs an ANTHROPIC_API_KEY in the hub’s Vercel settings. Add ideas below instead.'}</span></div></div>
+ <div class="ilist"><h2>Ideas to sort (${ideas.length})</h2>
+ <form class="row" id="qadd" style="margin:8px 0 4px"><input id="qtxt" placeholder="Quick add an idea" style="flex:1 1 240px"><button class="btn">Add idea</button></form>
+ ${ideas.length?'':'<p class="empty" style="margin-top:12px">Inbox zero. New ideas land here first.</p>'}
+ ${ideas.map(i=>`<div class="idea" data-id="${esc(i.id)}"><input class="ti" data-f="title" data-k="ideas" value="${esc(i.title)}" aria-label="Idea">
+  ${i.notes?`<div class="muted">${esc(i.notes)}</div>`:''}
+  <div class="sel">${bucketSel(i,'ideas')}<select data-f="priority" data-k="ideas" aria-label="Priority">${opts(PRI,i.priority,'Now / Next / Later…')}</select><input type="date" data-f="target" data-k="ideas" value="${esc(i.target||'')}" aria-label="Target date"></div>
+  <div class="row"><button class="btn pri" data-act="promote">Make it a project</button><button class="btn ghost" data-act="delidea">${delArm===i.id?'Tap again to delete':'Delete'}</button>
+  ${isOwner&&validBucket(i.bucket)!=='OFFICE'?`<label class="muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-act="ipriv" ${i.sp==='v'?'checked':''} style="min-height:0;width:18px;height:18px"> Private</label>`:''}
+  <span class="src">${i.source==='meeting'?'From meeting notes':i.source==='brainstorm'?'From Brainstorm':''}</span></div></div>`).join('')}</div>`;
+}
+function renderPriorities(){
+ const fs=['ALL',...visibleBuckets()];
+ const ps=S.projects.filter(p=>!p.done&&(prFilter==='ALL'||validBucket(p.bucket)===prFilter));
+ $('#v-priorities').innerHTML=`<div class="bucks">${fs.map(b=>`<button class="chip${b===prFilter?' on':''}" data-act="prf" data-b="${b}">${b==='ALL'?'All buckets':esc(TAX[b].label)}</button>`).join('')}<span class="muted">Drag a card to change its priority, or open it.</span></div>
+ <div class="cols">${PRI.map(pr=>{const l=ps.filter(p=>p.priority===pr).sort((a,b)=>(a.target||'9999').localeCompare(b.target||'9999'));
+  return `<div class="col" data-pr="${pr}"><h2><span class="pill p-${pr}">${pr}</span> <span class="muted">${l.length}</span></h2>${l.map(p=>cardHTML(p,true)).join('')||'<p class="empty">Drop projects here</p>'}</div>`}).join('')}</div>`;
+}
+function renderTasks(){
+ const t0=today(),wk=addDays(t0,7),proj=id=>S.projects.find(p=>p.id===id);
+ const ts=S.tasks.filter(t=>!t.done&&proj(t.projectId)&&(who==='All'||t.owner===who));
+ const g=[['Overdue',ts.filter(t=>t.due&&t.due<t0)],['Due this week',ts.filter(t=>t.due&&t.due>=t0&&t.due<=wk)],['Later',ts.filter(t=>t.due&&t.due>wk)],['No due date',ts.filter(t=>!t.due)]];
+ $('#v-tasks').innerHTML=`<div class="bucks">${[...(isOwner?people():[me?me.label:'']).filter(Boolean),'All'].map(p=>`<button class="chip${p===who?' on':''}" data-act="who" data-w="${p}">${p==='All'?'All':ownPill(p)}</button>`).join('')}</div>
+ ${ts.length?'':'<p class="empty">No open tasks. Add tasks inside a project and give them an owner and due date.</p>'}
+ ${g.filter(x=>x[1].length).map(([h,l])=>`<div class="grp"><h2${h==='Overdue'?' class="over"':''}>${h} (${l.length})</h2>${l.sort((a,b)=>(a.due||'').localeCompare(b.due||'')).map(t=>{const p=proj(t.projectId);
+  return `<div class="trow" data-id="${esc(t.id)}"><input type="checkbox" data-act="tdone" aria-label="Done"><div><div class="tt">${esc(t.title)}</div><button class="tp" data-act="open" data-id="${esc(p.id)}">${esc(p.title)}</button></div><div class="td">${ownPill(t.owner)}<br><span class="${t.due&&t.due<t0?'over':''}">${esc(fmt(t.due))}</span></div></div>`}).join('')}</div>`).join('')}`;
+}
+function filesHTML(list,canUp){
+ const fl=list||[];
+ return `<div class="files">${fl.map((f,i)=>{const href=/^https:\/\//.test(f.url||'')?f.url:'';
+  return `<div class="file"><span class="k">LINK</span>${href?`<a href="${esc(href)}" target="_blank" rel="noopener">${esc(f.name||'File')}</a>`:`<span>${esc(f.name)}</span>`}<button class="btn ghost" data-act="delfile" data-i="${i}" style="min-height:32px;padding:0 8px">${delArm==='f'+i?'Confirm':'Remove'}</button></div>`}).join('')||'<p class="empty">No files yet.</p>'}</div>
+ <div class="row" style="margin-top:8px"><form class="row" id="ladd" style="flex:1 1 260px"><input id="lurl" placeholder="Paste a Google Drive or Docs link" style="flex:1 1 180px"><input id="lname" placeholder="Name (optional)" style="flex:1 1 120px"><button class="btn">Add link</button></form></div>
+ <p class="muted" id="fstat">Add a link to a Google Drive file, doc or any page.</p>`;
+}
+function renderSection(){
+ const [b,a,c]=openSec,key=secKey(b,a,c),sp=TAX[b].priv?'v':'s';
+ const sec=S.sections.find(x=>x.id===key&&x.sp===sp)||{};
+ const ps=S.projects.filter(p=>validBucket(p.bucket)===b&&p.area===a&&(!c||p.category===c));
+ const open=ps.filter(p=>!p.done),cnt=pr=>open.filter(p=>p.priority===pr).length;
+ const tOpen=S.tasks.filter(t=>!t.done&&ps.some(p=>p.id===t.projectId));
+ const byCat=c?[[c,ps]]:(TAX[b].areas[a]||[]).filter(x=>inScope(b,a,x)).map(x=>[x,ps.filter(p=>p.category===x)]);
+ $('#panel').innerHTML=`<div class="dhead"><span class="muted">${esc(TAX[b].label)}${c?' · '+esc(a):''} overview</span><button class="btn ghost" data-act="close">Close</button></div>
+ <h2 style="font-size:28px;margin:6px 0 4px;line-height:1.1">${esc(c||a)}</h2>
+ <div class="meta" style="display:flex;gap:10px;flex-wrap:wrap;font-size:14px">${PRI.map(pr=>`<span class="pill p-${pr}">${pr} ${cnt(pr)}</span>`).join('')}<span class="muted">${tOpen.length} open tasks · ${ps.length-open.length} completed</span></div>
+ <label for="sn">Overview and notes</label><textarea id="sn" data-act="secnotes" rows="5" placeholder="Goals, guidelines, who to contact, anything the team should know here">${esc(sec.notes||'')}</textarea>
+ <label>Files and docs</label>${filesHTML(sec.files,false)}
+ <label>Projects</label>
+ ${byCat.map(([cat,list])=>`${c?'':`<h3 style="font-size:14px;margin:14px 0 6px"><button class="stitle" data-act="sec" data-a="${esc(a)}" data-c="${esc(cat)}">${esc(cat)}</button></h3>`}${list.filter(visible).map(p=>cardHTML(p)).join('')||'<p class="empty">No projects yet.</p>'}`).join('')}`;
+}
+function renderDrawer(){
+ const d=$('#drawer');
+ const p=draft||S.projects.find(x=>x.id===openId);
+ if(!p&&!openSec){d.classList.remove('open');d.setAttribute('aria-hidden','true');return}
+ d.classList.add('open');d.setAttribute('aria-hidden','false');
+ if(!p){renderSection();return}
+ const b=validBucket(p.bucket),forced=TAX[b].priv,ts=draft?[]:tasksOf(p).sort((a,b)=>(a.done-b.done)||(a.due||'9').localeCompare(b.due||'9'));
+ $('#panel').innerHTML=`<div class="dhead"><span class="muted">${draft?'New project':esc(TAX[b].label)+' · '+esc(p.category||'')}${p.sp==='v'?' · <span class="lock">Private</span>':''}</span><button class="btn ghost" data-act="close">Close</button></div>
+ <label for="pt">Title</label><input type="text" id="pt" class="title" data-f="title" data-k="projects" value="${esc(p.title)}" placeholder="What are we building?">
+ <label>Where it lives</label><div class="three">${bucketSel(p,'projects')}</div>
+ <label>Priority</label><div class="seg">${PRI.map(x=>`<button data-act="setpri" data-p="${x}" class="${p.priority===x?'on p-'+x:''}">${x}</button>`).join('')}</div>
+ <label for="pown">Owner</label><select id="pown" class="own" ${ownSt(p.owner)} data-f="owner" data-k="projects" style="width:100%">${opts(people(),p.owner,'Unassigned')}</select>
+ <div class="three"><div><label for="ptd">Target date</label><input type="date" id="ptd" data-f="target" data-k="projects" value="${esc(p.target||'')}" style="width:100%"></div>
+ ${isOwner?`<div><label for="pv">Who sees it</label><select id="pv" data-act="vis" ${forced?'disabled':''} style="width:100%"><option value="s"${p.sp==='s'?' selected':''}>Shared with Dez</option><option value="v"${p.sp==='v'?' selected':''}>Private (only me)</option></select></div>`:''}
+ ${draft?'':`<div><label>&nbsp;</label><label class="muted" style="margin:0;display:flex;gap:6px;align-items:center;min-height:40px"><input type="checkbox" data-act="pdone" ${p.done?'checked':''} style="min-height:0;width:20px;height:20px"> Completed</label></div>`}</div>
+ ${p.done&&!draft?`<label>Once completed</label><div class="seg"><button data-act="after" data-v="show" class="${p.afterDone==='show'?'on p-Now':''}">Keep visible on the board</button><button data-act="after" data-v="hide" class="${p.afterDone!=='show'?'on p-Later':''}">Hide it</button></div><p class="muted" style="margin:4px 0 0">Hidden projects stay saved. Turn on "Show hidden completed" on the Map to find them.</p>`:''}
+ <label for="pn">Notes</label><textarea id="pn" data-f="notes" data-k="projects" rows="3">${esc(p.notes||'')}</textarea>
+ ${draft?`<div class="row" style="margin-top:16px"><button class="btn pri" data-act="createp">Create project</button><button class="btn ghost" data-act="close">Cancel</button></div>`:
+ `<label>Tasks · ${progress(p)}% done</label><div class="prog"><i style="width:${progress(p)}%"></i></div>
+ <div class="legend" style="margin-top:8px">${people().map(ownPill).join('')}${ownPill('')}</div>
+ ${ts.map(t=>`<div class="task${t.done?' dn':''}" data-id="${esc(t.id)}"><input type="checkbox" data-act="tdone" ${t.done?'checked':''} aria-label="Done"><span class="tname">${esc(t.title)}</span><button class="btn ghost" data-act="deltask" style="min-height:32px;padding:0 8px">${delArm===t.id?'Confirm':'Remove'}</button>
+  <div class="tsub"><select class="own" ${ownSt(t.owner)} data-act="towner" aria-label="Owner">${opts(people(),t.owner,'Unassigned')}</select><input type="date" data-act="tdue" value="${esc(t.due||'')}" aria-label="Due date"></div></div>`).join('')||'<p class="empty">No tasks yet.</p>'}
+ <form class="row" id="tadd" style="margin-top:10px"><input id="ttxt" placeholder="Add a task" style="flex:1 1 200px"><select id="town" aria-label="Owner">${opts(people(),'','Owner…')}</select><input type="date" id="tdue" aria-label="Due date"><button class="btn">Add</button></form>
+ <label>Files and docs</label>${filesHTML(p.files,false)}
+ <div class="row" style="margin-top:28px"><button class="btn ghost" data-act="delp" style="color:var(--red)">${delArm===p.id?'Tap again to delete project and its tasks':'Delete project'}</button></div>`}`;
+}
+function render(){
+ renderStats();
+ for(const v of ['map','inbox','priorities','tasks']){$('#v-'+v).hidden=v!==view;document.querySelector(`nav a[data-v="${v}"]`).classList.toggle('on',v===view)}
+ const ae=document.activeElement,keep=ae&&ae.tagName!=='BUTTON'&&(ae.closest('#v-inbox')||ae.closest('#panel')||ae.closest('#v-map'))&&(ae.value??'')!=='';
+ if(view==='map'){if(!(keep&&ae.closest('#v-map')))renderMap()}else if(view==='priorities')renderPriorities();else if(view==='tasks')renderTasks();else if(!keep)renderInbox();
+ if(!(keep&&ae.closest('#panel')))renderDrawer();
+}
+function route(){const h=location.hash.slice(1);view=['map','inbox','priorities','tasks'].includes(h)?h:'map';render()}
+window.addEventListener('hashchange',route);
+
+const findItem=(kind,id)=>S[kind].find(x=>x.id===id);
+function cascade(item,f,v){const o={[f]:v};if(f==='bucket'){o.area='';o.category=''}if(f==='area')o.category='';return o}
+document.addEventListener('change',async e=>{
+ const el=e.target,f=el.dataset.f,k=el.dataset.k,act=el.dataset.act;
+ if(act==='showdone'){showDone=el.checked;render();return}
+ if(f&&k==='projects'){if(draft){Object.assign(draft,cascade(draft,f,el.value));renderDrawer();return}const p=findItem('projects',openId);if(!p)return;const patch=cascade(p,f,el.value);
+  if(f==='bucket'&&TAX[el.value].priv&&p.sp!=='v'){await moveSpace({...p,...patch},'v');return}await put('projects',p,patch);return}
+ if(f&&k==='ideas'){const i=findItem('ideas',el.closest('.idea').dataset.id);if(!i)return;const patch=cascade(i,f,el.value);
+  if(f==='bucket'&&TAX[el.value].priv&&i.sp!=='v'){await col('v','ideas').doc(i.id).set({...strip(i),...patch});await remove('ideas',i);return}
+  await put('ideas',i,patch);if(f!=='title')renderInbox();return}
+ if(act==='ipriv'){const i=findItem('ideas',el.closest('.idea').dataset.id);const sp=el.checked?'v':'s';try{await col(sp,'ideas').doc(i.id).set(strip(i));await remove('ideas',i)}catch(er){fail(er)}return}
+ if(act==='vis'){const p=findItem('projects',openId);if(p)await moveSpace(p,el.value);return}
+ if(act==='pdone'){const p=findItem('projects',openId);if(p)await put('projects',p,{done:el.checked,afterDone:p.afterDone||'show'});return}
+ if(act==='secnotes'){const sd=secDoc();await put('sections',sd,{notes:el.value});return}
+ const row=el.closest('[data-id]');
+ if(act==='tdone'){const t=findItem('tasks',row.dataset.id);if(t)await put('tasks',t,{done:el.checked});return}
+ if(act==='towner'){const t=findItem('tasks',row.dataset.id);if(t)await put('tasks',t,{owner:el.value});return}
+ if(act==='tdue'){const t=findItem('tasks',row.dataset.id);if(t)await put('tasks',t,{due:el.value});return}
+});
+document.addEventListener('click',async e=>{
+ const el=e.target.closest('[data-act]');if(!el||el.tagName==='INPUT'||el.tagName==='SELECT')return;
+ const act=el.dataset.act;if(!['delidea','deltask','delp','delfile','rmcat','rmarea'].includes(act))delArm=null;
+ if(act==='bucket'){bucket=el.dataset.b;render()}
+ else if(act==='prf'){prFilter=el.dataset.b;render()}
+ else if(act==='who'){who=el.dataset.w;render()}
+ else if(act==='open'){openId=el.dataset.id;draft=null;openSec=null;renderDrawer()}
+ else if(act==='close'){openId=null;draft=null;openSec=null;renderDrawer()}
+ else if(act==='rmcat'||act==='rmarea'){const a=el.dataset.a,c=el.dataset.c||'',k=(c?'c|'+a+'|'+c:'a|'+a);
+  const used=[...(S.all?.projects||[]),...(S.all?.ideas||[])].filter(x=>validBucket(x.bucket)===bucket&&x.area===a&&(!c||x.category===c)).length;
+  if(used){note(`Move or delete the ${used} project${used>1?'s':''} or idea${used>1?'s':''} in ${c||a} first.`);return}
+  if(delArm!==k){delArm=k;render();return}delArm=null;
+  if(c)TAX[bucket].areas[a]=TAX[bucket].areas[a].filter(x=>x!==c);else delete TAX[bucket].areas[a];await saveTax();render()}
+ else if(act==='sec'){const b=openSec&&el.closest('#panel')?openSec[0]:bucket;openSec=[b,el.dataset.a,el.dataset.c||''];openId=null;draft=null;renderDrawer();$('#panel').scrollTop=0}
+ else if(act==='after'){const p=findItem('projects',openId);if(p)await put('projects',p,{afterDone:el.dataset.v})}
+ else if(act==='delfile'){const k='f'+el.dataset.i;if(delArm!==k){delArm=k;renderDrawer();return}delArm=null;const t=fileTarget();if(!t)return;const fl=[...(t.item.files||[])];fl.splice(+el.dataset.i,1);
+  await put(t.kind,t.item,{files:fl})}
+ else if(act==='newp'){openSec=null;draft={bucket,area:el.dataset.a,category:el.dataset.c,title:'',priority:'',target:'',notes:'',sp:TAX[bucket].priv?'v':'s'};openId=null;renderDrawer();setTimeout(()=>$('#pt')?.focus(),30)}
+ else if(act==='setpri'){if(draft){draft.priority=el.dataset.p;renderDrawer()}else{const p=findItem('projects',openId);if(p)await put('projects',p,{priority:el.dataset.p})}}
+ else if(act==='createp'){const d=draft;d.title=$('#pt').value.trim();d.notes=$('#pn').value;d.target=$('#ptd').value;if(isOwner&&$('#pv'))d.sp=TAX[validBucket(d.bucket)].priv?'v':$('#pv').value;
+  if(!d.title){$('#pt').focus();return}if(!d.category){note('Pick an area and category first.');return}
+  const id=await create('projects',d.sp,{...strip(d),done:false});if(id){draft=null;openId=id;renderDrawer()}}
+ else if(act==='delp'){const p=findItem('projects',openId);if(!p)return;if(delArm!==p.id){delArm=p.id;renderDrawer();return}
+  for(const t of tasksOf(p))await remove('tasks',t);await remove('projects',p);delArm=null;openId=null;renderDrawer()}
+ else if(act==='deltask'){const id=el.closest('[data-id]').dataset.id;if(delArm!==id){delArm=id;renderDrawer();return}const t=findItem('tasks',id);if(t)await remove('tasks',t);delArm=null}
+ else if(act==='delidea'){const id=el.closest('.idea').dataset.id;if(delArm!==id){delArm=id;renderInbox();return}const i=findItem('ideas',id);if(i)await remove('ideas',i);delArm=null}
+ else if(act==='promote'){const i=findItem('ideas',el.closest('.idea').dataset.id);if(!i)return;
+  if(!i.area||!i.category){note('Give the idea an area and category first.');return}if(!i.priority){note('Tag the idea Now, Next or Later first.');return}
+  const sp=TAX[validBucket(i.bucket)].priv?'v':i.sp;const id=await create('projects',sp,{title:i.title,notes:i.notes||'',bucket:validBucket(i.bucket),area:i.area,category:i.category,priority:i.priority,target:i.target||'',done:false});
+  if(id){await remove('ideas',i);note('Moved to '+TAX[validBucket(i.bucket)].label+' · '+i.category+'.')}}
+ else if(act==='extract')extract();
+});
+document.addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(e.target.id==='qadd'){const v=$('#qtxt').value.trim();if(!v)return;$('#qtxt').value='';await create('ideas','s',{title:v,notes:'',bucket:view==='map'?bucket:'TPC',area:'',category:'',priority:'',target:'',source:'manual',createdBy:myId||''});renderInbox()}
+ if(e.target.classList.contains('addcat')){const a=e.target.dataset.a,n=e.target.n.value.trim().slice(0,40);if(!n||!TAX[bucket].areas[a])return;if(TAX[bucket].areas[a].includes(n)){note(n+' already exists.');return}TAX[bucket].areas[a].push(n);await saveTax();render();return}
+ if(e.target.classList.contains('addarea')){const n=e.target.n.value.trim().slice(0,40);if(!n)return;if(TAX[bucket].areas[n]){note(n+' already exists.');return}TAX[bucket].areas[n]=[];await saveTax();render();return}
+ if(e.target.id==='ladd'){const u=$('#lurl').value.trim();if(!/^https:\/\//.test(u)){$('#fstat').textContent='Links need to start with https://';return}
+  const t=fileTarget();if(!t)return;let nm=$('#lname').value.trim();if(!nm){try{nm=new URL(u).hostname.replace('www.','')}catch(er){nm='Link'}}
+  await put(t.kind,t.item,{files:[...(t.item.files||[]),{url:u,name:nm.slice(0,120),added:Date.now()}]});renderDrawer();return}
+ if(e.target.id==='tadd'){const p=findItem('projects',openId),v=$('#ttxt').value.trim();if(!p||!v)return;const owner=$('#town').value,due=$('#tdue').value;
+  await create('tasks',p.sp,{projectId:p.id,title:v,owner,due,done:false});renderDrawer();setTimeout(()=>$('#ttxt')?.focus(),30)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#drawer').classList.contains('open')){openId=null;draft=null;openSec=null;renderDrawer()}});
+function secDoc(){const [b,a,c]=openSec,key=secKey(b,a,c),sp=TAX[b].priv?'v':'s';return S.sections.find(x=>x.id===key&&x.sp===sp)||{id:key,sp,bucket:b,area:a,category:c,notes:'',files:[]}}
+function fileTarget(){if(openId){const p=findItem('projects',openId);return p?{kind:'projects',item:p}:null}if(openSec)return {kind:'sections',item:secDoc()};return null}
+async function saveTax(){try{await db.doc('config/taxonomy').set(taxDoc())}catch(e){fail(e)}}
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.card');if(c&&view==='priorities')e.dataTransfer.setData('text/plain',c.dataset.id)});
+document.addEventListener('dragover',e=>{const c=e.target.closest&&e.target.closest('.col');if(c){e.preventDefault();c.classList.add('over-drop')}});
+document.addEventListener('dragleave',e=>{const c=e.target.closest&&e.target.closest('.col');if(c&&!c.contains(e.relatedTarget))c.classList.remove('over-drop')});
+document.addEventListener('drop',async e=>{const c=e.target.closest&&e.target.closest('.col');if(!c)return;e.preventDefault();c.classList.remove('over-drop');const p=findItem('projects',e.dataTransfer.getData('text/plain'));if(p&&p.priority!==c.dataset.pr)await put('projects',p,{priority:c.dataset.pr})});
+
+async function extract(){
+ const txt=$('#mtxt').value.trim(),st=$('#xstat');if(!txt){st.textContent='Paste notes first.';return}
+ const allowed=Object.fromEntries(visibleBuckets().map(b=>[b,TAX[b].areas]));
+ st.textContent='Reading the notes…';
+ try{
+  const out=await sample.json(`You turn a business meeting transcript into a clean list of ideas and to-dos for a South Florida real estate company. TPC (The Premier Connection) is its new-development buyer division; PL is Premier Listings, the general brokerage; OFFICE covers the Delray and Wilton Manors offices and finances.
+Rules: one item per distinct idea or action. Skip small talk and anything about handling individual leads day to day (that lives in the CRM). Title: short and specific, under 80 characters, starting with a verb. Notes: one sentence of context from the conversation. Place each item using ONLY these buckets, areas and categories (JSON): ${JSON.stringify(allowed)}. If unsure of the category, use "".
+Return only a JSON array: [{"title":"","notes":"","bucket":"TPC","area":"","category":""}].
+
+Transcript:
+${txt.slice(0,60000)}`);
+  const list=Array.isArray(out)?out:[];let n=0;
+  for(const it of list.slice(0,40)){if(!it||typeof it.title!=='string'||!it.title.trim())continue;
+   const b=allowed[it.bucket]?it.bucket:'TPC',A=TAX[b].areas,a=A[it.area]?it.area:'',c=a&&A[a].includes(it.category)?it.category:'';
+   const id=await create('ideas',TAX[b].priv?'v':'s',{title:it.title.trim().slice(0,140),notes:String(it.notes||'').slice(0,400),bucket:b,area:a,category:c,priority:'',target:'',source:'meeting',createdBy:myId||''});if(id)n++}
+  $('#mtxt').value='';st.textContent=n?`Added ${n} idea${n>1?'s':''} below. Tag each one and give it a date.`:'No clear ideas found in those notes.';
+ }catch(er){st.textContent=er&&er.code==='rate_limited'?'Too many requests. Try again in a minute.':'Couldn’t read the notes this time. Try again.'}
+}
+
+route();
+(async()=>{
+ const [d,u,s]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('sample')]);
+ db=d;sample=s;userNS=u;
+ if(u){isOwner=(await u.isOwner())??false;myId=await u.id()}
+ subscribe();render();
+})();
+}
+</script>
+</body>
+</html>

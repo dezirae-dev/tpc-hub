@@ -2,17 +2,17 @@ import { getAds } from '../lib/meta';
 import { getActivity } from '../lib/activity';
 import { getLeads } from '../lib/fub';
 import { getTraffic } from '../lib/ga4';
-import { getBoards } from '../lib/tasks';
+import { overdueTasks } from '../lib/homebase';
 import { listPackages, listDecisions, withStatus } from '../lib/approvals';
 import { buildFlags } from '../lib/flags';
 import { Tile, Flag, Sample, money, ago } from '../components/Bits';
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [a, l, t, boards, pk, dc] = await Promise.all([getAds(7), getLeads(30), getTraffic(), getBoards(), listPackages(), listDecisions()]);
+  const [a, l, t, overdue, pk, dc] = await Promise.all([getAds(7), getLeads(30), getTraffic(), overdueTasks(), listPackages(), listDecisions()]);
   const act = await getActivity(10);
   const approvals = withStatus(pk, dc);
-  const flags = buildFlags({ ads: a.ads, leads: l.leads, traffic: t, boards, approvals });
+  const flags = buildFlags({ ads: a.ads, leads: l.leads, traffic: t, overdue, approvals });
   const wk = l.leads.filter(x => Date.now() - new Date(x.created) < 7 * 864e5);
   const spend = a.ads.reduce((n, x) => n + x.spend, 0), metaLeads = a.ads.reduce((n, x) => n + x.leads, 0);
   const sessions = t.days.slice(-7).reduce((n, d) => n + d.sessions, 0);

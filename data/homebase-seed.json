@@ -1,0 +1,325 @@
+{
+ "projects": {
+  "5734h12yw2t4esl8myid": {
+   "area": "Marketing",
+   "bucket": "TPC",
+   "category": "PR & Partnerships",
+   "created": 1796673387782,
+   "done": false,
+   "notes": "",
+   "owner": "Jordana",
+   "priority": "",
+   "target": "2026-12-11",
+   "title": "Backlinks at https://portal.anotherzero.com/",
+   "updated": 1796673387782
+  },
+  "6x6n9bqkvji143sp6jtz": {
+   "area": "Marketing",
+   "bucket": "TPC",
+   "category": "Podcast",
+   "created": 1796673420682,
+   "done": false,
+   "notes": "",
+   "owner": "Jordana",
+   "priority": "Next",
+   "target": "2026-12-11",
+   "title": "Share Perla's YouTube episode somehwere",
+   "updated": 1796673420682
+  },
+  "b9gmd10bo8v93ru2s56c": {
+   "area": "Marketing",
+   "bucket": "TPC",
+   "category": "Paid Ads",
+   "created": 1796673448648,
+   "done": false,
+   "notes": "",
+   "owner": "Jordana",
+   "priority": "Now",
+   "target": "2026-12-09",
+   "title": "Waiting on Jack's ads for approval",
+   "updated": 1796673448648
+  },
+  "f4sgbjvgxa0em68lp9jz": {
+   "afterDone": "show",
+   "area": "Sales",
+   "bucket": "TPC",
+   "category": "Lead Conversion",
+   "created": 1796662525983,
+   "done": false,
+   "files": [
+    {
+     "added": 1796751345354,
+     "name": "Guide Follow-Up Emails for Lead Outreach.md (in old Home Base)",
+     "url": "https://claude.ai/artifact/7b7SwwPb6waZFD4ZBkrNDd"
+    },
+    {
+     "added": 1796751346043,
+     "name": "Guide Follow-Up Emails for Lead Outreach.pdf (in old Home Base)",
+     "url": "https://claude.ai/artifact/7b7SwwPb6waZFD4ZBkrNDd"
+    }
+   ],
+   "notes": "From the Dec 7 conversation with Dez: start engaging past TPC leads in a better way.",
+   "owner": "Dez",
+   "priority": "Now",
+   "target": "2026-12-08",
+   "title": "Lead Revive: re-engage older TPC leads",
+   "updated": 1796751346043
+  },
+  "j9b2tpohg5hqc5nr1u0j": {
+   "area": "Systems",
+   "bucket": "TPC",
+   "category": "CRM & Lead Systems",
+   "created": 1796662549400,
+   "done": false,
+   "notes": "Tabled for later. Speed alerts, morning follow-up list and Friday stats from FUB.",
+   "owner": "Dez",
+   "priority": "Later",
+   "target": "2027-01-15",
+   "title": "Lead Watch: Slack alerts for FUB lead follow-up",
+   "updated": 1796672999793
+  },
+  "lgen1fubemail3q8w6e": {
+   "afterDone": "show",
+   "area": "Sales",
+   "bucket": "TPC",
+   "category": "Lead Generation",
+   "created": 1796672820005,
+   "done": false,
+   "notes": "",
+   "owner": "Dez",
+   "priority": "Next",
+   "target": "2026-12-11",
+   "title": "Email FUB database about the TPC",
+   "updated": 1796751409015
+  },
+  "mckeywords9j2v7q4x1d": {
+   "afterDone": "show",
+   "area": "Systems",
+   "bucket": "TPC",
+   "category": "AI & Automation",
+   "created": 1796832000000,
+   "done": false,
+   "files": [],
+   "notes": "Use one of these in a reel caption (\"Comment ___ for the guide\"). They're all live on ANY post or reel, so no setup is needed. Need a new keyword? Add a task here for Dez first.\n\nWPB or WEST PALM → West Palm Beach Guide\nNORTH → North Flagler Guide\nFTL → Fort Lauderdale links\nPOMPANO → Pompano links\nNOMAR or ESTATES → Estates at Nomar\nBANYAN → Banyan Tree Residences\nOLIN → Olin\nSAGE → Sage\nOMBELLE → Ombelle\nNYC → NYC to WPB\nGUIDE → general guide links\n\nOnly on one post: COMPARE → Olara vs. Shorecrest\n\nAvoid: generic keywords like \"guide\" and \"keyword\"\n\nChecked Dec 9, 2026.",
+   "owner": "Jordana",
+   "priority": "",
+   "target": "",
+   "title": "ManyChat comment keywords (Jordana's IG)",
+   "updated": 1796831866749
+  },
+  "soc1higgsfield5m2n7b": {
+   "afterDone": "show",
+   "area": "Marketing",
+   "bucket": "TPC",
+   "category": "Social Content",
+   "created": 1796672820004,
+   "done": false,
+   "notes": "",
+   "owner": "Dez",
+   "priority": "Next",
+   "target": "2026-12-11",
+   "title": "Higgsfield daily reel creation",
+   "updated": 1796672820004
+  },
+  "sys1tagcleanup9r4t2y": {
+   "afterDone": "show",
+   "area": "Systems",
+   "bucket": "TPC",
+   "category": "CRM & Lead Systems",
+   "created": 1796672820006,
+   "done": false,
+   "notes": "",
+   "owner": "Dez",
+   "priority": "Now",
+   "target": "2026-12-11",
+   "title": "Refine and clean up existing tags",
+   "updated": 1796672987516
+  },
+  "wseo1semrush7k2m9q4x": {
+   "afterDone": "show",
+   "area": "Marketing",
+   "bucket": "TPC",
+   "category": "Website & SEO",
+   "created": 1796672820000,
+   "done": false,
+   "notes": "",
+   "owner": "Jordan",
+   "priority": "Now",
+   "target": "2026-12-11",
+   "title": "SEMrush",
+   "updated": 1796672820000
+  },
+  "wseo2povportal8n3r5t": {
+   "afterDone": "show",
+   "area": "Marketing",
+   "bucket": "TPC",
+   "category": "Website & SEO",
+   "created": 1796672820001,
+   "done": false,
+   "notes": "",
+   "owner": "Jordan",
+   "priority": "Now",
+   "target": "2026-12-11",
+   "title": "Complete the backend portal for each POV",
+   "updated": 1796672820001
+  },
+  "wseo3citymaps4p7v2w": {
+   "afterDone": "show",
+   "area": "Marketing",
+   "bucket": "TPC",
+   "category": "Website & SEO",
+   "created": 1796672820002,
+   "done": false,
+   "notes": "One map per city: Fort Lauderdale, Pompano Beach, Delray Beach, Boca Raton, West Palm Beach, Palm Beach Gardens, Juno Beach, Hallandale Beach.",
+   "owner": "Jordan",
+   "priority": "Now",
+   "target": "2026-12-11",
+   "title": "Interactive city maps of the new towers",
+   "updated": 1796672820002
+  },
+  "wseo4guides6h1j8k3d": {
+   "afterDone": "show",
+   "area": "Marketing",
+   "bucket": "TPC",
+   "category": "Website & SEO",
+   "created": 1796672820003,
+   "done": false,
+   "notes": "\"Register for your free guide\" option for each city and/or building.",
+   "owner": "Jordan",
+   "priority": "Now",
+   "target": "2026-12-11",
+   "title": "Downloadable city and building guides",
+   "updated": 1796672820003
+  }
+ },
+ "tasks": {
+  "rr1p0qc6hhy713o7xi1u": {
+   "created": 1796751335434,
+   "done": false,
+   "due": "2026-12-08",
+   "owner": "Dez",
+   "projectId": "f4sgbjvgxa0em68lp9jz",
+   "title": "Dez to implement copy changes from Jordana",
+   "updated": 1796751339957
+  }
+ },
+ "ideas": {},
+ "sections": {
+  "TPC__Systems": {
+   "area": "Systems",
+   "bucket": "TPC",
+   "category": "",
+   "files": [
+    {
+     "added": 1796740109444,
+     "name": "tryrender.ai",
+     "url": "https://tryrender.ai/"
+    },
+    {
+     "added": 1796740185128,
+     "name": "learnaiwithmariah.com",
+     "url": "https://learnaiwithmariah.com/"
+    }
+   ],
+   "notes": "Use this card to store links, files and google drive files\n",
+   "updated": 1796740185128
+  }
+ },
+ "config": {
+  "taxonomy": {
+   "b": {
+    "OFFICE": [
+     {
+      "a": "Office / Admin",
+      "c": [
+       "Delray Office",
+       "Wilton Manors Office",
+       "Finances"
+      ]
+     }
+    ],
+    "PL": [
+     {
+      "a": "Marketing",
+      "c": [
+       "Social Content",
+       "Listing Marketing",
+       "PR",
+       "Website & SEO"
+      ]
+     },
+     {
+      "a": "Sales",
+      "c": [
+       "Listing Presentations",
+       "Resale Buyer Leads",
+       "Referrals"
+      ]
+     },
+     {
+      "a": "Team",
+      "c": [
+       "Training",
+       "Recruiting"
+      ]
+     },
+     {
+      "a": "Systems",
+      "c": [
+       "CRM & Lead Systems",
+       "Dashboards & Reporting",
+       "AI & Automation"
+      ]
+     }
+    ],
+    "TPC": [
+     {
+      "a": "Marketing",
+      "c": [
+       "Social Content",
+       "Paid Ads",
+       "Podcast",
+       "PR & Partnerships",
+       "Website & SEO"
+      ]
+     },
+     {
+      "a": "Sales",
+      "c": [
+       "Lead Conversion",
+       "Lead Generation",
+       "Client Experience"
+      ]
+     },
+     {
+      "a": "Team",
+      "c": [
+       "Training",
+       "Recruiting"
+      ]
+     },
+     {
+      "a": "Systems",
+      "c": [
+       "CRM & Lead Systems",
+       "Dashboards & Reporting",
+       "AI & Automation"
+      ]
+     }
+    ]
+   }
+  },
+  "access": {
+   "members": [
+    {
+     "id": "Dezirae",
+     "label": "Dez",
+     "scope": [
+      "TPC",
+      "PL"
+     ]
+    }
+   ]
+  }
+ }
+}

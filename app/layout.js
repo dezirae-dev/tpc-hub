@@ -5,7 +5,7 @@ import WhoBar from '../components/WhoBar';
 import { who } from '../lib/user';
 
 export const metadata = { title: 'TPC Hub', description: 'The Premier Connection internal hub' };
-const links = [['/', 'Home'], ['/approvals', 'Ad approvals'], ['/leads', 'Leads'], ['/sources', 'Sources & costs'], ['/traffic', 'Traffic'], ['/tasks', 'Tasks'], ['/brainstorm', 'Brainstorm'], ['/performance', 'My performance']];
+const links = [['/', 'Home'], ['/approvals', 'Ad approvals'], ['/leads', 'Leads'], ['/sources', 'Sources & costs'], ['/traffic', 'Traffic'], ['/tasks', 'Home Base'], ['/brainstorm', 'Brainstorm'], ['/performance', 'My performance']];
 
 export default async function Root({ children }) {
   const authed = !!(await cookies()).get('tpc_session'), user = await who();

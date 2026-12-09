@@ -285,18 +285,16 @@ export default function Brainstorm() {
     commit(list.map(n => s.has(n.id) && n.kind !== 'line' ? { ...n, x: n.x + dx, y: n.y + dy } : n));
   }
   async function toTask(n) {
-    try {
-      const bs = await fetch('/api/tasks').then(r => r.json()); const b = bs[0];
-      await fetch('/api/tasks', { method: 'POST', body: JSON.stringify({ boardId: b.id, idList: b.lists[0].id, name: (n.text || n.label || 'Task').split('\n')[0].slice(0, 90), desc: n.text }) });
-      return true;
-    } catch { return false; }
+    const t = (n.text || n.label || 'Idea').trim(), first = t.split('\n')[0].slice(0, 140), now = Date.now();
+    const data = { title: first, notes: t.length > first.length ? t.slice(0, 400) : (n.label ? n.label : ''), bucket: 'TPC', area: '', category: '', priority: '', target: '', source: 'brainstorm', createdBy: me || '', created: now, updated: now };
+    try { const r = await fetch('/api/homebase', { method: 'POST', body: JSON.stringify({ op: 'set', path: 'ideas', id: 'bs' + uid() + uid(), data }) }); return r.ok; } catch { return false; }
   }
-  async function sendOne(n) { if (await toTask(n)) { update([n.id], () => ({ sent: true })); flash('Added to Tasks'); } else flash('Could not reach Tasks'); }
+  async function sendOne(n) { if (await toTask(n)) { update([n.id], () => ({ sent: true })); flash('Added to the Home Base inbox'); } else flash('Could not reach Home Base'); }
   const actions = notes.filter(n => n.task && !n.sent && !n.done && (n.text || '').trim());
   async function sendActions() {
     const ok = []; for (const n of actions) if (await toTask(n)) ok.push(n.id);
     if (ok.length) update(ok, () => ({ sent: true }));
-    flash(ok.length ? `Sent ${ok.length} action item${ok.length > 1 ? 's' : ''} to Tasks` : 'Could not reach Tasks');
+    flash(ok.length ? `Sent ${ok.length} action item${ok.length > 1 ? 's' : ''} to the Home Base inbox` : 'Could not reach Home Base');
   }
   function placeTemplate(t) {
     setPanel(null);
@@ -423,7 +421,7 @@ export default function Brainstorm() {
         <div><h1>Brainstorm</h1><div className="sub">Shared whiteboard. Double-click anywhere for a sticky, drop in a template for meetings, then take it to Claude.</div></div>
         <div className="row">
           <span className="sub">{msg}</span>
-          {actions.length > 0 && <button className="sec" onClick={sendActions}>Send {actions.length} action item{actions.length > 1 ? 's' : ''} to Tasks</button>}
+          {actions.length > 0 && <button className="sec" onClick={sendActions}>Send {actions.length} action item{actions.length > 1 ? 's' : ''} to Home Base</button>}
           <button className="sec" onClick={openClaude}>Brainstorm in Claude</button>
           <div style={{ position: 'relative' }}>
             <button onClick={() => setMenu(!menu)}>Send board to Claude ▾</button>
@@ -486,7 +484,7 @@ export default function Brainstorm() {
                   {editing === n.id ? editor(n) : <div className="stt">{n.text || (n.task ? <span className="ph">Action item and owner</span> : <span className="ph hv">Double-click to type</span>)}</div>}
                 </div>
                 <div className="stf">
-                  <span>{n.by && <span className="av" title={n.by}>{n.by[0]}</span>}{n.sent && <span className="tag">In Tasks</span>}</span>
+                  <span>{n.by && <span className="av" title={n.by}>{n.by[0]}</span>}{n.sent && <span className="tag">In Home Base</span>}</span>
                   {n.votes?.length > 0 && <span className={'vt' + (n.votes.includes(me) ? ' mine' : '')} title={n.votes.join(', ')}>👍 {n.votes.length}</span>}
                 </div>
                 {showRz(n) && <div className="rz" onPointerDown={e => rzDown(e, n)} />}
@@ -510,7 +508,7 @@ export default function Brainstorm() {
           {one?.kind === 'note' && <>
             <button className={'tb' + (one.votes?.includes(me) ? ' on' : '')} title="Vote" onClick={() => vote(one)}>👍 {one.votes?.length || ''}</button>
             <button className={'tb' + (one.task ? ' on' : '')} title="Make it an action item" onClick={() => update([one.id], x => ({ task: !x.task }))}>☑ Action</button>
-            <button className="tb" title="Send to Tasks" onClick={() => sendOne(one)}>→ Tasks</button>
+            <button className="tb" title="Send to the Home Base Ideas Inbox" onClick={() => sendOne(one)}>→ Home Base</button>
           </>}
           {one?.kind !== 'line' && <>
             <button className="tb" title="Bring to front" onClick={() => { const z = topZ(); update(sel, () => ({ z })); }}>⤒</button>

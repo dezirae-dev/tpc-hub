@@ -119,3 +119,6 @@ input,textarea,select{font:400 14px Montserrat,sans-serif;background:var(--bg);c
 .bsempty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .bsempty>div{pointer-events:auto;text-align:center}
 .timer{font:600 15px Montserrat,sans-serif;font-variant-numeric:tabular-nums}
+.hbframe{display:block;width:calc(100% + 2 * clamp(16px,3vw,40px));margin:-28px calc(-1 * clamp(16px,3vw,40px)) -60px;height:100vh;border:0;background:#f4efe6}
+.main:has(.hbframe){max-width:none}
+@media (max-width:820px){.hbframe{height:calc(100vh - 110px)}}
