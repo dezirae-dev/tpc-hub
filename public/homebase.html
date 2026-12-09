@@ -430,7 +430,7 @@ ${txt.slice(0,60000)}`);
    const b=allowed[it.bucket]?it.bucket:'TPC',A=TAX[b].areas,a=A[it.area]?it.area:'',c=a&&A[a].includes(it.category)?it.category:'';
    const id=await create('ideas',TAX[b].priv?'v':'s',{title:it.title.trim().slice(0,140),notes:String(it.notes||'').slice(0,400),bucket:b,area:a,category:c,priority:'',target:'',source:'meeting',createdBy:myId||''});if(id)n++}
   $('#mtxt').value='';st.textContent=n?`Added ${n} idea${n>1?'s':''} below. Tag each one and give it a date.`:'No clear ideas found in those notes.';
- }catch(er){st.textContent=er&&er.code==='rate_limited'?'Too many requests. Try again in a minute.':'Couldn’t read the notes this time. Try again.'}
+ }catch(er){st.textContent=er&&er.code==='rate_limited'?'Too many requests. Try again in a minute.':(er&&er.message&&er.message!=='error'?er.message:'Couldn’t read the notes this time. Try again.')}
 }
 
 route();

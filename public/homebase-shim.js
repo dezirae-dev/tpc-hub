@@ -55,7 +55,7 @@
       if (name === 'sample') return ai ? { json: async prompt => {
         const r = await fetch('/api/homebase/extract', { method: 'POST', body: JSON.stringify({ prompt }) });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok) { const e = new Error(j.error || 'error'); e.code = j.error || 'error'; throw e; }
+        if (!r.ok) { const e = new Error(j.message || j.error || 'error'); e.code = j.error || 'error'; throw e; }
         return j.items;
       } } : null;
       return null;
