@@ -4,20 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Home Base</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Home Base, moved into the TPC Hub from Jordana's Claude artifact. Same page; storage is the hub's (/api/homebase). */
-:root{color-scheme:light dark;--bg:light-dark(#FBF8F2,#1C1B19);--card:light-dark(#FFFFFF,#2A2927);--ink:light-dark(#1C1B19,#FBF8F2);--mute:light-dark(#6E604F,#B9AE9E);--line:light-dark(#E4DBCC,#3A3835);--now:light-dark(#2c7a6e,#6cc4b4);--next:light-dark(#a87a2e,#e2b96a);--later:light-dark(#6f7c8a,#97a6b5);--red:light-dark(#c4402a,#ff7d66);--bar:#13243a;--soft:light-dark(#F3EDE2,#242321)}
+@font-face{font-family:"Gilda Display";src:url(/fonts/gilda-display-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:400;src:url(/fonts/montserrat-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:500;src:url(/fonts/montserrat-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:600;src:url(/fonts/montserrat-latin-600-normal.woff2) format("woff2")}
+:root{color-scheme:light;--bg:light-dark(#FBF8F2,#1C1B19);--card:light-dark(#FFFFFF,#2A2927);--ink:light-dark(#1C1B19,#FBF8F2);--mute:light-dark(#6E604F,#B9AE9E);--line:light-dark(#ECE4D6,#3A3835);--now:light-dark(#2c7a6e,#6cc4b4);--next:light-dark(#a87a2e,#e2b96a);--later:light-dark(#6f7c8a,#97a6b5);--red:light-dark(#c4402a,#ff7d66);--bar:#13243a;--soft:light-dark(#F3EDE2,#242321)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Montserrat,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--now);outline-offset:2px}
-.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
-.btn.pri{background:var(--now);border-color:var(--now);color:#fff}
+.btn{min-height:36px;padding:0 14px;border-radius:9px;border:1px solid #E0D6C5;background:var(--card);font-weight:500;font-size:13px}
+.btn.pri{background:#1C1B19;border-color:#1C1B19;color:#FBF8F2}
 .btn.ghost{background:none;border-color:transparent;color:var(--mute)}
-input,select,textarea{font-size:16px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;min-height:40px}
+input,select,textarea{font-size:14px;border:1px solid #E0D6C5;background:var(--card);border-radius:9px;padding:8px 10px;min-height:38px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#587471;box-shadow:0 0 0 3px #E7EEEC}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;color:#fff;white-space:nowrap}
 .own{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--oc);white-space:nowrap}
 .own::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--oc)}
@@ -25,26 +28,27 @@ select.own{border:2px solid var(--oc);min-height:36px;padding:2px 8px}
 .p-Now{background:var(--now)}.p-Next{background:var(--next)}.p-Later{background:var(--later)}.p-{background:var(--line);color:var(--mute)}
 .muted{color:var(--mute);font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{background:var(--bar);color:#f3efe6;padding:18px max(4vw,16px) 0}
+header{background:var(--bg);color:var(--ink);padding:32px clamp(18px,3.2vw,48px) 0;max-width:1500px;margin:0 auto}
 .top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:baseline;justify-content:space-between}
-h1{font-size:clamp(26px,3.4vw,36px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
-.remind{margin:6px 0 0;color:#b9d8d1;font-size:15px;font-weight:500}
-.stats{display:flex;gap:18px;font-size:14px;color:#cfd7df}
-.stats b{display:block;font-size:24px;color:#fff;line-height:1.1}
-.stats .alert b{color:#ff9a86}
-nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
-nav a{flex:none;color:#cfd7df;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:700;font-size:15px}
-nav a.on{background:var(--bg);color:var(--ink)}
+h1{font:400 clamp(28px,3.2vw,38px)/1.08 'Gilda Display',Georgia,serif;margin:0}
+h2,h3{font-weight:600}
+.remind{margin:6px 0 0;color:var(--mute);font-size:13px;font-weight:400}
+.stats{display:flex;gap:0;font-size:12.5px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}.stats>div{padding:10px 18px;border-left:1px solid var(--line)}.stats>div:first-child{border-left:0}
+.stats b{display:block;font:400 24px/1.1 'Gilda Display',serif;color:var(--ink);font-weight:400}
+.stats .alert b{color:var(--red)}
+nav{display:flex;gap:2px;margin-top:22px;overflow-x:auto;border-bottom:1px solid var(--line)}
+nav a{flex:none;color:var(--mute);text-decoration:none;padding:10px 14px;font-weight:500;font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+nav a.on{color:var(--ink);border-bottom-color:var(--ink)}
 nav a .n[hidden]{display:none}nav a .n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:99px;background:#d9553b;color:#fff;font-size:12px;text-align:center}
-main{padding:22px max(4vw,16px) 60px;max-width:1500px;margin:0 auto}
+main{padding:22px clamp(18px,3.2vw,48px) 72px;max-width:1500px;margin:0 auto}
 #note{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:var(--soft);font-size:14px}
 #note:empty{display:none}
 .bucks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
-.chip{min-height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
+.chip{min-height:34px;padding:0 14px;border-radius:99px;border:1px solid #E0D6C5;background:var(--card);font-weight:500;font-size:13px}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;align-items:start}
-.area{background:var(--soft);border-radius:14px;padding:14px}
-.area h2{font-size:18px;margin:0 0 6px}
+.area{background:var(--soft);border-radius:14px;padding:16px}
+.area h2{font:400 20px 'Gilda Display',serif;margin:0 0 6px}
 .stitle{border:0;background:none;padding:0;font:inherit;font-weight:inherit;color:inherit;text-align:left;cursor:pointer;min-height:32px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 .stitle:hover{text-decoration-color:currentColor}
 .dbadge{font-size:12px;font-weight:700;color:var(--now)}
@@ -65,9 +69,9 @@ main{padding:22px max(4vw,16px) 60px;max-width:1500px;margin:0 auto}
 .cat{margin-top:12px}
 .cat h3{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
 .cat h3 button{border:0;background:none;color:var(--now);font-weight:700;font-size:13px;min-height:32px}
-.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 0 var(--line)}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:8px;box-shadow:0 1px 2px rgba(28,27,25,.04)}
 .card:hover{border-color:var(--mute)}
-.card .t{font-weight:700;font-size:15px;line-height:1.3}
+.card .t{font-weight:600;font-size:14px;line-height:1.35}
 .card .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:13px;color:var(--mute)}
 .card.done .t{text-decoration:line-through;color:var(--mute)}
 .prog{height:6px;background:var(--soft);border-radius:9px;margin-top:8px;overflow:hidden}
@@ -98,14 +102,15 @@ main{padding:22px max(4vw,16px) 60px;max-width:1500px;margin:0 auto}
 .trow .td{font-size:13px;white-space:nowrap;text-align:right}
 #drawer{position:fixed;inset:0;display:none;z-index:20}
 #drawer.open{display:block}
-#drawer .scrim{position:absolute;inset:0;background:rgba(10,18,28,.45)}
+#drawer .scrim{position:absolute;inset:0;background:rgba(28,27,25,.42)}
 #drawer .panel{position:absolute;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);overflow-y:auto;padding:20px;box-shadow:-8px 0 30px rgba(0,0,0,.2)}
 .panel label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 4px}
 .panel input[type=text],.panel textarea,.panel select{width:100%}
-.panel .title{font-size:20px;font-weight:800}
+.panel .title{font:400 24px 'Gilda Display',serif}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
 .seg button.on{color:#fff;border-color:transparent}
+.seg button.on.p-Now{background:var(--now)}.seg button.on.p-Next{background:var(--next)}.seg button.on.p-Later{background:var(--later)}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media(max-width:520px){.three{grid-template-columns:minmax(0,1fr)}}
 .task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -182,7 +187,8 @@ const col=(sp,k)=>db.collection((sp==='v'?'vault/j/':'')+k);
 const strip=o=>{const {id,sp,...r}=o;return r};
 const note=t=>{$('#note').textContent=t||''};
 
-function merge(){const all={};for(const k of KINDS)all[k]=spaces().flatMap(sp=>raw[sp+':'+k]||[]);
+function merge(){if(deep&&(raw['s:projects']||raw['v:projects'])){const id=deep;setTimeout(()=>{if(S.projects.some(p=>p.id===id)){openId=id;renderDrawer()}},0);deep=null;history.replaceState(null,'','#map')}
+const all={};for(const k of KINDS)all[k]=spaces().flatMap(sp=>raw[sp+':'+k]||[]);
  S.projects=all.projects.filter(p=>inScope(validBucket(p.bucket),p.area,p.category));const ids=new Set(S.projects.map(p=>p.id));
  S.tasks=all.tasks.filter(t=>ids.has(t.projectId));S.ideas=isFull()?all.ideas:all.ideas.filter(i=>(myId&&i.createdBy===myId)||(i.category&&inScope(validBucket(i.bucket),i.area,i.category)));
  S.sections=all.sections;S.all=all;
@@ -333,7 +339,8 @@ function render(){
  if(view==='map'){if(!(keep&&ae.closest('#v-map')))renderMap()}else if(view==='priorities')renderPriorities();else if(view==='tasks')renderTasks();else if(!keep)renderInbox();
  if(!(keep&&ae.closest('#panel')))renderDrawer();
 }
-function route(){const h=location.hash.slice(1);view=['map','inbox','priorities','tasks'].includes(h)?h:'map';render()}
+let deep=location.hash.startsWith('#open:')?location.hash.slice(6):null;
+function route(){const h=location.hash.slice(1);if(h.startsWith('open:')){view='map';return render()}view=['map','inbox','priorities','tasks'].includes(h)?h:'map';render()}
 window.addEventListener('hashchange',route);
 
 const findItem=(kind,id)=>S[kind].find(x=>x.id===id);

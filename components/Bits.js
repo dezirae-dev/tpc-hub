@@ -2,16 +2,15 @@ export const money = n => (n == null ? '–' : '$' + Number(n).toLocaleString('e
 export const ago = iso => {
   if (!iso) return '–';
   const m = Math.round((Date.now() - new Date(iso)) / 6e4);
-  return m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago';
+  return m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago';
 };
-export const Sample = ({ live }) => (live ? null : <span className="badge sample" title="Add the API key in Vercel to see real numbers">sample data</span>);
-export const Tile = ({ n, l, level }) => (<div className={'tile ' + (level || '')}><div className="n">{n}</div><div className="l">{l}</div></div>);
-export const Flag = ({ f }) => (
-  <a className={'flag ' + f.level} href={f.href || '#'}>
-    <div><b>{f.title}</b>{f.detail && <span>{f.detail}</span>}</div>
-  </a>
+export const pct = (a, b) => (b ? Math.round((a / b - 1) * 100) : null);
+export const Sample = ({ live }) => (live ? null : <span className="badge sample" title="Add the API key in Vercel to see real numbers">Sample data</span>);
+export const PageHead = ({ title, eyebrow, sub, children }) => (
+  <div className="phead"><div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1>{title}</h1>{sub && <div className="sub">{sub}</div>}</div>{children && <div className="acts">{children}</div>}</div>
 );
-export const Bars = ({ data, k = 'sessions' }) => {
-  const max = Math.max(1, ...data.map(d => d[k]));
-  return <div className="bars">{data.map(d => <i key={d.date} title={`${d.date}: ${d[k]}`} style={{ height: (d[k] / max) * 100 + '%' }} />)}</div>;
-};
+export const Delta = ({ v, good = 'up', suffix = ' vs last week' }) => v == null ? null : <div className={'d ' + (v === 0 ? 'flat' : (v > 0) === (good === 'up') ? 'up' : 'dn')}>{v > 0 ? '+' : v < 0 ? '−' : ''}{Math.abs(v)}%{suffix}</div>;
+export const Spark = ({ data }) => { const max = Math.max(1, ...data); return <div className="spark">{data.map((v, i) => <i key={i} style={{ height: (v / max) * 100 + '%' }} />)}</div>; };
+export const Flag = ({ f }) => (
+  <div className="li"><span className={'dot ' + f.level} /><div style={{ minWidth: 0 }}><div className="t">{f.title}</div>{f.detail && <div className="m">{f.detail}</div>}</div>{f.href && <a className="btn sec mini r" href={f.href}>{f.action || 'Open'}</a>}</div>
+);

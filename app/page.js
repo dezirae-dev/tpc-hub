@@ -2,44 +2,92 @@ import { getAds } from '../lib/meta';
 import { getActivity } from '../lib/activity';
 import { getLeads } from '../lib/fub';
 import { getTraffic } from '../lib/ga4';
-import { overdueTasks } from '../lib/homebase';
+import { load, overdueTasks } from '../lib/homebase';
 import { listPackages, listDecisions, withStatus } from '../lib/approvals';
+import { listPosts } from '../lib/content';
 import { buildFlags } from '../lib/flags';
-import { Tile, Flag, Sample, money, ago } from '../components/Bits';
+import { who, boardName, isMine } from '../lib/user';
+import { money, ago, pct, Sample, Delta, Spark, Flag } from '../components/Bits';
+import YourDay from './YourDay';
 export const dynamic = 'force-dynamic';
 
-export default async function Home() {
-  const [a, l, t, overdue, pk, dc] = await Promise.all([getAds(7), getLeads(30), getTraffic(), overdueTasks(), listPackages(), listDecisions()]);
-  const act = await getActivity(10);
+const nyDate = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+
+export default async function Today() {
+  const me = await who();
+  const [a, l, t, overdue, pk, dc, posts, hb, act] = await Promise.all([getAds(7), getLeads(30), getTraffic(), overdueTasks(), listPackages(), listDecisions(), listPosts().catch(() => []), load(), getActivity(8)]);
   const approvals = withStatus(pk, dc);
   const flags = buildFlags({ ads: a.ads, leads: l.leads, traffic: t, overdue, approvals });
-  const wk = l.leads.filter(x => Date.now() - new Date(x.created) < 7 * 864e5);
+  const fix = flags.filter(f => f.level === 'red'), watch = flags.filter(f => f.level !== 'red');
+
+  // Home Base: everything tagged with my name
+  const mine = boardName(me), today = nyDate();
+  const spaces = Object.entries(hb).filter(([k]) => me === 'Jordana' || !k.startsWith('vault/'));
+  const projects = spaces.filter(([k]) => /(^|\/)projects$/.test(k)).flatMap(([k, d]) => Object.entries(d).map(([id, p]) => ({ id, path: k, ...p })));
+  const pmap = Object.fromEntries(projects.map(p => [p.id, p]));
+  const tasks = spaces.filter(([k]) => /(^|\/)tasks$/.test(k)).flatMap(([k, d]) => Object.entries(d).map(([id, x]) => ({ id, path: k, ...x })))
+    .filter(x => !x.done && x.owner === mine && pmap[x.projectId])
+    .map(x => ({ ...x, project: pmap[x.projectId].title }))
+    .sort((x, y) => (x.due || '9999').localeCompare(y.due || '9999'));
+  const nowProjects = projects.filter(p => !p.done && p.owner === mine && p.priority === 'Now').sort((x, y) => (x.target || '9999').localeCompare(y.target || '9999'))
+    .map(p => ({ id: p.id, title: p.title, target: p.target || '', path: p.path }));
+  const myProjects = projects.filter(p => !p.done && (p.owner === mine || !p.owner)).map(p => ({ id: p.id, title: p.title, path: p.path }));
+
+  // What's waiting on me
+  const now = Date.now();
+  const callList = l.leads.filter(x => !x.lastActivity && now - new Date(x.created) < 3 * 864e5 && (isMine(x.assignedTo, me) || !x.assignedTo))
+    .slice(0, 5).map(x => ({ id: x.id, name: x.name, source: x.source, created: x.created, phone: x.phone || '', unassigned: !x.assignedTo }));
+  const waiting = [];
+  if (me === 'Jordana') {
+    const n = approvals.filter(p => p.status === 'pending').length, c = posts.filter(p => p.status === 'pending').length;
+    if (n) waiting.push({ n, t: `ad${n > 1 ? 's' : ''} to approve`, href: '/approvals', b: 'Review ads' });
+    if (c) waiting.push({ n: c, t: `post${c > 1 ? 's' : ''} to review`, href: '/content', b: 'Review posts' });
+  } else {
+    const n = approvals.filter(p => p.status === 'changes').length, c = posts.filter(p => p.status === 'changes' || p.status === 'pending').length;
+    if (n) waiting.push({ n, t: `ad${n > 1 ? 's' : ''} with changes from Jordana`, href: '/approvals?tab=changes', b: 'See changes' });
+    if (c) waiting.push({ n: c, t: `post${c > 1 ? 's' : ''} in review or needing changes`, href: '/content', b: 'Open content' });
+  }
+
+  // Numbers, this week vs last
+  const inDays = (x, a0, b0) => { const d = now - new Date(x.created); return d >= a0 * 864e5 && d < b0 * 864e5; };
+  const wk = l.leads.filter(x => inDays(x, 0, 7)).length, lw = l.leads.filter(x => inDays(x, 7, 14)).length;
+  const leadSpark = Array.from({ length: 7 }, (_, i) => l.leads.filter(x => inDays(x, 6 - i, 7 - i)).length);
   const spend = a.ads.reduce((n, x) => n + x.spend, 0), metaLeads = a.ads.reduce((n, x) => n + x.leads, 0);
-  const sessions = t.days.slice(-7).reduce((n, d) => n + d.sessions, 0);
-  const pending = approvals.filter(p => p.status === 'pending').length;
-  const unc = l.leads.filter(x => !x.lastActivity && Date.now() - new Date(x.created) > 36e5 && Date.now() - new Date(x.created) < 3 * 864e5).length;
   const cpl = metaLeads ? spend / metaLeads : null, target = Number(process.env.CPL_TARGET || 60);
+  const sessions = t.days.slice(-7).reduce((n, d) => n + d.sessions, 0);
+
+  const hour = Number(new Date().toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: 'America/New_York' }));
+  const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const date = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' });
+
   return (
-    <div className="stack">
-      <div className="head"><div><h1>Today at TPC</h1><div className="sub">Last 7 days. Red and amber items are what needs you.</div></div>
-        <div className="row"><Sample live={a.live && l.live && t.live} /></div></div>
-      <div className="grid">
-        <Tile n={wk.length} l="new leads (7d)" />
-        <Tile n={money(spend)} l="ad spend (7d)" />
-        <Tile n={cpl ? money(cpl) : '–'} l={`cost per lead · target ${money(target)}`} level={cpl > target * 1.5 ? 'red' : cpl > target ? 'amber' : ''} />
-        <Tile n={sessions.toLocaleString()} l="site sessions (7d)" />
-        <Tile n={pending} l="ads waiting on Jordana" level={pending ? 'amber' : ''} />
-        <Tile n={unc} l="leads not contacted" level={unc ? 'red' : ''} />
+    <div className="stack" style={{ gap: 18 }}>
+      <div className="phead"><div><div className="eyebrow">{date}</div><h1>{hello}{me ? `, ${me}` : ''}</h1></div><div className="acts"><Sample live={a.live && l.live && t.live} /></div></div>
+
+      <div className="today">
+        <YourDay me={me} today={today} tasks={tasks} nowProjects={nowProjects} projects={myProjects} callList={callList} waiting={waiting} />
+        <div className="stack">
+          <section className="card">
+            <div className="chead"><h2>Fix now</h2><span className="sub">{fix.length ? 'Costing money or leads' : ''}</span></div>
+            {fix.length ? fix.map((f, i) => <Flag key={i} f={f} />) : <div className="empty">Nothing urgent. Ads and leads are inside their targets.</div>}
+            {watch.length > 0 && <details className="watch" style={{ marginTop: 6 }}>
+              <summary className="sub" style={{ cursor: 'pointer', padding: '10px 0 4px', borderTop: '1px solid var(--line)' }}>Keep an eye on ({watch.length})</summary>
+              {watch.map((f, i) => <Flag key={i} f={f} />)}
+            </details>}
+          </section>
+          <section className="card feed">
+            <div className="chead"><h2>Team activity</h2></div>
+            {act.length ? act.map((x, i) => <div className="li" key={i}><div className={'uav' + (x.who === 'Jordana' ? ' j' : '')} style={{ width: 24, height: 24, fontSize: 11 }}>{(x.who || '?')[0]}</div><div style={{ minWidth: 0 }}><div style={{ fontSize: 13 }}><b style={{ fontWeight: 600 }}>{x.who}</b> {x.text}</div></div><div className="r faint">{ago(x.at)}</div></div>) : <div className="empty">Approvals, tasks and ideas show up here as you both work.</div>}
+          </section>
+        </div>
       </div>
-      <section className="stack"><h2>Needs attention</h2>
-        {flags.length ? flags.map((f, i) => <Flag key={i} f={f} />) : <div className="card sub">Nothing flagged. Everything is inside its targets.</div>}
-      </section>
-      <section className="card"><h2 style={{ marginBottom: 10 }}>Newest leads</h2>
-        <div className="scroll"><table><thead><tr><th>Name</th><th>Source</th><th>Assigned</th><th>In</th><th>Status</th></tr></thead><tbody>
-          {l.leads.slice(0, 8).map(x => <tr key={x.id}><td>{x.name}</td><td>{x.source}</td><td>{x.assignedTo || <span className="badge red">unassigned</span>}</td><td>{ago(x.created)}</td><td>{x.lastActivity ? 'Contacted' : <span className="badge red">no contact yet</span>}</td></tr>)}
-        </tbody></table></div></section>
-      <section className="card"><h2 style={{ marginBottom: 10 }}>Recent activity</h2>
-        {act.length ? act.map((x, i) => <div key={i} className="sub" style={{ padding: '4px 0' }}><b style={{ color: 'var(--fg)' }}>{x.who}</b> {x.text} · {ago(new Date(x.at).toISOString())}</div>) : <div className="sub">Nothing logged yet.</div>}</section>
+
+      <div className="stats">
+        <div className="stat"><div className="n">{wk}</div><div className="l">New leads, last 7 days</div><Delta v={pct(wk, lw)} /><Spark data={leadSpark} /></div>
+        <div className="stat"><div className="n">{money(spend)}</div><div className="l">Ad spend, last 7 days</div><div className="d flat">{metaLeads} lead{metaLeads === 1 ? '' : 's'} from ads</div></div>
+        <div className="stat"><div className="n">{cpl ? money(cpl) : '–'}</div><div className="l">Cost per lead · target {money(target)}</div>{cpl && <div className={'d ' + (cpl <= target ? 'up' : 'dn')}>{cpl <= target ? 'Under target' : `${money(cpl - target)} over target`}</div>}</div>
+        <div className="stat"><div className="n">{sessions.toLocaleString()}</div><div className="l">Site sessions, last 7 days</div><Delta v={pct(sessions, t.prev?.sessions)} /><Spark data={t.days.slice(-7).map(d => d.sessions)} /></div>
+      </div>
     </div>
   );
 }

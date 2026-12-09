@@ -1,31 +1,18 @@
 import './globals.css';
-import Link from 'next/link';
 import { cookies } from 'next/headers';
-import WhoBar from '../components/WhoBar';
+import Shell from '../components/Shell';
 import { who } from '../lib/user';
+import { navCounts } from '../lib/counts';
 
-export const metadata = { title: 'TPC Hub', description: 'The Premier Connection internal hub' };
-const links = [['/tasks', 'Home Base'], ['/', 'Dashboard'], ['/approvals', 'Ad approvals'], ['/leads', 'Leads'], ['/sources', 'Sources & costs'], ['/traffic', 'Traffic'], ['/brainstorm', 'Brainstorm'], ['/performance', 'My performance']];
+export const metadata = { title: 'TPC Hub', description: 'The Premier Connection internal hub', icons: { icon: '/brand/P-sage.png' } };
+export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#1C1B19' };
 
 export default async function Root({ children }) {
   const authed = !!(await cookies()).get('tpc_session'), user = await who();
+  const counts = authed ? await navCounts(user).catch(() => ({})) : {};
   return (
-    <html lang="en"><head>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Montserrat:wght@400;500;600&display=swap" />
-      <meta name="viewport" content="width=device-width,initial-scale=1" />
-    </head><body>
-      {authed ? (
-        <div className="shell">
-          <nav className="nav">
-            <div className="brand">The Premier Connection</div>
-            {links.map(([h, t]) => <Link key={h} href={h}>{t}</Link>)}
-            <div className="sp" />
-            <WhoBar user={user} />
-            <form action="/api/logout" method="post"><button className="sec mini" style={{ width: '100%' }}>Sign out</button></form>
-          </nav>
-          <main className="main">{children}</main>
-        </div>
-      ) : children}
+    <html lang="en"><body>
+      {authed ? <Shell user={user} counts={counts}>{children}</Shell> : children}
     </body></html>
   );
 }

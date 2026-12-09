@@ -1,4 +1,7 @@
 import { NextResponse } from 'next/server';
 import { get, set } from '../../../lib/store';
-export async function GET() { return NextResponse.json(await get('performance', null)); }
-export async function PUT(req) { await set('performance', await req.json()); return NextResponse.json({ ok: true }); }
+import { who } from '../../../lib/user';
+// Goals and notes are kept per person.
+const key = me => 'performance:' + (me || 'shared');
+export async function GET() { const me = await who(); return NextResponse.json(await get(key(me), null)); }
+export async function PUT(req) { const me = await who(); await set(key(me), await req.json()); return NextResponse.json({ ok: true }); }

@@ -14,4 +14,4 @@ export async function middleware(req) {
   const url = req.nextUrl.clone(); url.pathname = '/login';
   return NextResponse.redirect(url);
 }
-export const config = { matcher: ['/((?!_next|favicon.ico|logo.svg).*)'] };
+export const config = { matcher: ['/((?!_next|favicon.ico|logo.svg|brand/|fonts/).*)'] };

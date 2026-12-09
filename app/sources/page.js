@@ -1,26 +1,59 @@
+import Link from 'next/link';
 import { getAds } from '../../lib/meta';
 import { getLeads } from '../../lib/fub';
-import { Sample, money } from '../../components/Bits';
+import { Sample, money, PageHead } from '../../components/Bits';
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Sources & costs · TPC Hub' };
 
-export default async function Sources() {
-  const [a, l] = await Promise.all([getAds(7), getLeads(30)]);
+export default async function Sources({ searchParams }) {
+  const sp = await searchParams, days = Number(sp?.days) === 30 ? 30 : 7;
+  const [a, l] = await Promise.all([getAds(days), getLeads(30)]);
   const target = Number(process.env.CPL_TARGET || 60), by = {};
   for (const x of l.leads) { by[x.source] = by[x.source] || { n: 0, contacted: 0 }; by[x.source].n++; if (x.lastActivity) by[x.source].contacted++; }
-  const totS = a.ads.reduce((n, x) => n + x.spend, 0), totL = a.ads.reduce((n, x) => n + x.leads, 0);
+  const ads = [...a.ads].sort((x, y) => y.spend - x.spend);
+  const totS = ads.reduce((n, x) => n + x.spend, 0), totL = ads.reduce((n, x) => n + x.leads, 0), cpl = totL ? totS / totL : null;
+  const maxCpl = Math.max(target * 2, ...ads.map(x => x.cpl || 0));
+  const problem = ads.filter(x => (x.spend >= 40 && !x.leads) || x.cpl > target * 1.5).length;
+  const srcMax = Math.max(1, ...Object.values(by).map(v => v.n));
   return (
-    <div className="stack">
-      <div className="head"><div><h1>Sources & costs</h1><div className="sub">Where leads come from and what each one costs. Target cost per lead: {money(target)}.</div></div><Sample live={a.live && l.live} /></div>
-      <section className="card"><h2 style={{ marginBottom: 10 }}>Ads, last 7 days</h2><div className="scroll"><table><thead><tr><th>Ad</th><th>Campaign</th><th>Status</th><th>Spend</th><th>Leads</th><th>Cost / lead</th></tr></thead><tbody>
-        {a.ads.sort((x, y) => y.spend - x.spend).map(x => {
-          const lvl = (x.spend >= 40 && !x.leads) || x.cpl > target * 1.5 ? 'red' : x.cpl > target ? 'amber' : '';
-          return <tr key={x.id} className={lvl}><td>{x.name}</td><td>{x.campaign} › {x.adset}</td><td>{x.status}</td><td>{money(x.spend)}</td><td>{x.leads}</td><td>{x.cpl ? money(x.cpl) : x.spend >= 40 ? 'no leads' : '–'}</td></tr>;
-        })}
-        <tr><td><b>Total</b></td><td></td><td></td><td><b>{money(totS)}</b></td><td><b>{totL}</b></td><td><b>{totL ? money(totS / totL) : '–'}</b></td></tr>
-      </tbody></table></div></section>
-      <section className="card"><h2 style={{ marginBottom: 10 }}>Lead sources, last 30 days (Follow Up Boss)</h2><div className="scroll"><table><thead><tr><th>Source</th><th>Leads</th><th>Contacted</th></tr></thead><tbody>
-        {Object.entries(by).sort((x, y) => y[1].n - x[1].n).map(([s, v]) => <tr key={s}><td>{s}</td><td>{v.n}</td><td>{Math.round((v.contacted / v.n) * 100)}%</td></tr>)}
-      </tbody></table></div><div className="sub" style={{ marginTop: 8 }}>floridaluxurycondos.com leads are tracked separately because Jordana pays per lead from that site.</div></section>
+    <div className="stack" style={{ gap: 18 }}>
+      <PageHead title="Sources & costs" sub={`Where leads come from and what each one costs. Target is ${money(target)} per lead.`}>
+        <Sample live={a.live && l.live} />
+        <div className="seg">{[7, 30].map(d => <Link key={d} href={`/sources?days=${d}`} className={days === d ? 'on' : ''}>Last {d} days</Link>)}</div>
+        <a className="btn sec" href="https://adsmanager.facebook.com/adsmanager/manage/ads" target="_blank" rel="noopener">Open Ads Manager</a>
+      </PageHead>
+      <div className="stats">
+        <div className="stat"><div className="n">{money(totS)}</div><div className="l">Spend</div></div>
+        <div className="stat"><div className="n">{totL}</div><div className="l">Leads from ads</div></div>
+        <div className="stat"><div className="n">{cpl ? money(cpl) : '–'}</div><div className="l">Cost per lead</div>{cpl && <div className={'d ' + (cpl <= target ? 'up' : 'dn')}>{cpl <= target ? 'Under target' : `${money(cpl - target)} over target`}</div>}</div>
+        <div className="stat"><div className="n">{problem}</div><div className="l">Ad{problem === 1 ? '' : 's'} needing attention</div></div>
+      </div>
+      <section className="card flush"><div className="chead" style={{ padding: '18px 22px 0' }}><h2>Ads</h2><span className="sub">Sorted by spend</span></div>
+        <div className="scroll"><table><thead><tr><th>Ad</th><th>Campaign</th><th className="num">Spend</th><th className="num">Leads</th><th style={{ width: 240 }}>Cost per lead vs {money(target)}</th><th></th></tr></thead><tbody>
+          {ads.map(x => {
+            const lvl = (x.spend >= 40 && !x.leads) || x.cpl > target * 1.5 ? 'red' : x.cpl > target ? 'warn' : '';
+            return <tr key={x.id}>
+              <td><div style={{ fontWeight: 500 }}>{x.name}</div><div className="faint" style={{ fontSize: 12 }}>{x.status === 'ACTIVE' ? 'Active' : (x.status || '').toLowerCase().replace(/_/g, ' ')}</div></td>
+              <td className="sub">{x.campaign} › {x.adset}</td>
+              <td className="num">{money(x.spend)}</td><td className="num">{x.leads}</td>
+              <td><div className="row" style={{ gap: 10, flexWrap: 'nowrap' }}><div className={'bar ' + lvl} style={{ flex: 1, position: 'relative' }}><i style={{ width: (x.cpl ? Math.min(100, (x.cpl / maxCpl) * 100) : x.spend >= 40 ? 100 : 0) + '%' }} /><span style={{ position: 'absolute', left: (target / maxCpl) * 100 + '%', top: -3, bottom: -3, width: 2, background: 'var(--fg)', opacity: .35 }} /></div>
+                <span style={{ width: 64, textAlign: 'right', fontWeight: 500, color: lvl === 'red' ? 'var(--red)' : lvl ? 'var(--warn)' : 'inherit' }}>{x.cpl ? money(x.cpl) : x.spend >= 40 ? 'No leads' : '–'}</span></div></td>
+              <td className="num"><a className="btn ghost mini" href={`https://adsmanager.facebook.com/adsmanager/manage/ads?selected_ad_ids=${x.id}`} target="_blank" rel="noopener">Open</a></td>
+            </tr>;
+          })}
+          <tr className="total"><td>Total</td><td></td><td className="num">{money(totS)}</td><td className="num">{totL}</td><td>{cpl ? money(cpl) + ' average' : ''}</td><td></td></tr>
+        </tbody></table></div></section>
+      <section className="card"><div className="chead"><h2>Lead sources</h2><span className="sub">Follow Up Boss, last 30 days</span></div>
+        {Object.entries(by).sort((x, y) => y[1].n - x[1].n).map(([s, v]) => { const rate = Math.round((v.contacted / v.n) * 100); return (
+          <div className="li" key={s} style={{ alignItems: 'center' }}>
+            <div style={{ width: 220, fontWeight: 500 }}>{s}</div>
+            <div style={{ flex: 1 }}><div className="bar"><i style={{ width: (v.n / srcMax) * 100 + '%' }} /></div></div>
+            <div style={{ width: 70, textAlign: 'right' }}>{v.n} lead{v.n === 1 ? '' : 's'}</div>
+            <div style={{ width: 120, textAlign: 'right' }} className={rate < 70 ? 'dn' : 'sub'}>{rate}% contacted</div>
+          </div>); })}
+        {!Object.keys(by).length && <div className="empty">No leads in the last 30 days.</div>}
+        <div className="sub" style={{ marginTop: 10 }}>floridaluxurycondos.com leads are tracked on their own because Jordana pays per lead from that site.</div>
+      </section>
     </div>
   );
 }

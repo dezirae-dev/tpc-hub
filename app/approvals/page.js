@@ -1,2 +1,3 @@
 import Approvals from './Approvals';
-export default function Page() { return <Approvals />; }
+export const metadata = { title: 'Ad approvals · TPC Hub' };
+export default async function Page({ searchParams }) { const sp = await searchParams; return <Approvals initialTab={sp?.tab} />; }
