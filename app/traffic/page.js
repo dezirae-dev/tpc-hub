@@ -1,5 +1,6 @@
 import { getTraffic } from '../../lib/ga4';
-import { Sample, Delta, pct, PageHead } from '../../components/Bits';
+import { Sample, Delta, pct, ago, PageHead } from '../../components/Bits';
+import Refresh from '../../components/Refresh';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Traffic · TPC Hub' };
 const SITE = 'https://www.floridaluxurycondos.com';
@@ -13,14 +14,15 @@ export default async function Traffic() {
   const label = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' });
   return (
     <div className="stack" style={{ gap: 18 }}>
-      <PageHead title="Traffic" sub="floridaluxurycondos.com and thepremierconnection.com, from Google Analytics."><Sample live={t.live} /><a className="btn sec" href="https://analytics.google.com/" target="_blank" rel="noopener">Open Google Analytics</a></PageHead>
+      <PageHead title="Traffic" sub="floridaluxurycondos.com and thepremierconnection.com, from Google Analytics."><Sample live={t.live} /><Refresh at={t.at} stale={t.stale} /><a className="btn sec" href="https://analytics.google.com/" target="_blank" rel="noopener">Open Google Analytics</a></PageHead>
+      {t.error && <div className="card alert" style={{ fontSize: 13 }}><b>{t.missing ? 'Google Analytics could not load.' : `Google Analytics isn’t answering, so these numbers are from ${ago(t.at)}.`}</b> {t.error} <a href="/connections">How to fix</a></div>}
       <div className="stats">
-        <div className="stat"><div className="n">{s7.toLocaleString()}</div><div className="l">Sessions, last 7 days</div><Delta v={pct(s7, prev)} /></div>
-        <div className="stat"><div className="n">{u7.toLocaleString()}</div><div className="l">Visitors, last 7 days</div></div>
+        <div className="stat"><div className="n">{s7.toLocaleString()}</div><div className="l">Sessions, last 7 full days</div><Delta v={pct(s7, prev)} /></div>
+        <div className="stat"><div className="n">{u7.toLocaleString()}</div><div className="l">Visitors, last 7 full days</div></div>
         <div className="stat"><div className="n">{Math.round(s7 / 7).toLocaleString()}</div><div className="l">Sessions per day</div></div>
         <div className="stat"><div className="n">{best?.sessions?.toLocaleString() || '–'}</div><div className="l">Best day{best?.date ? `, ${new Date(best.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}` : ''}</div></div>
       </div>
-      <section className="card"><div className="chead"><h2>Sessions, last 14 days</h2><span className="sub">Darker bars are this week</span></div>
+      <section className="card"><div className="chead"><h2>Sessions, last 14 days</h2><span className="sub">Full days through yesterday · darker bars are the last 7</span></div>
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 180, paddingTop: 18 }}>
           {t.days.map((d, i) => <div key={d.date} title={`${label(d.date)}: ${d.sessions} sessions`} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, height: '100%', justifyContent: 'flex-end' }}>
             <span className="faint" style={{ fontSize: 11 }}>{d.sessions}</span>

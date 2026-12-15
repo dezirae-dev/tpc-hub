@@ -9,6 +9,7 @@ const toLocalInput = s => { try { const d = new Date(s); const p = new Date(d.to
 export default function Content() {
   const [posts, setPosts] = useState([]), [tab, setTab] = useState('pending'), [sel, setSel] = useState(null), [msg, setMsg] = useState(''), [loaded, setLoaded] = useState(false), [who, setWho] = useState('');
   const load = () => fetch('/api/content').then(r => r.json()).then(d => { setPosts(d.posts || []); setLoaded(true); });
+  useEffect(() => { const r = () => load(); window.addEventListener('hub:refresh', r); return () => window.removeEventListener('hub:refresh', r); }, []);
   useEffect(() => { load(); fetch('/api/whoami').then(r => r.json()).then(j => setWho(j.name || '')); }, []);
   const inTab = (p, k) => TABS.find(t => t[0] === k)[2].includes(p.status);
   const rows = useMemo(() => posts.filter(p => inTab(p, tab)).sort((a, b) => new Date(a.slot || 0) - new Date(b.slot || 0)), [posts, tab]);

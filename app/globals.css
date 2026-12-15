@@ -272,3 +272,17 @@ tr.total td{font-weight:600;background:#FDFBF7}
 .wait{flex-wrap:wrap}
 @media (max-width:600px){.task .r{font-size:12px}.chead{flex-wrap:wrap}.li{flex-wrap:wrap}.li .r{margin-left:20px}}
 .task>div:nth-child(2){flex:1;min-width:0}
+
+/* ---------- freshness, connections ---------- */
+.stat.link{display:block;color:inherit;text-decoration:none;transition:background .15s}
+.stat.link:hover{background:var(--panel)}
+.fresh{display:inline-flex;align-items:center;gap:10px;font-size:12px}
+.card.alert{border-color:#E8C4BC}
+.conn{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:8px 12px;border-radius:8px;text-decoration:none;font-size:12.5px;color:var(--side-muted)}
+.conn:hover{background:var(--side-hi);color:var(--side-fg)}
+.conn i{width:8px;height:8px;border-radius:50%;background:#6E9C86;flex:none}
+.conn.bad{color:#F2C2B8;background:rgba(179,65,47,.18)}
+.conn.bad i{background:#E0715C;box-shadow:0 0 0 3px rgba(224,113,92,.25)}
+.crow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;padding:16px 0;border-top:1px solid var(--line);align-items:start}
+.crow:first-of-type{border-top:0}
+.crow .fixit{margin-top:8px;background:var(--panel);border-radius:8px;padding:10px 12px;font-size:12.5px}

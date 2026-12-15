@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { getAds } from '../../lib/meta';
-import { getLeads } from '../../lib/fub';
-import { Sample, money, PageHead } from '../../components/Bits';
+import { getLeads, uncontacted } from '../../lib/fub';
+import Refresh from '../../components/Refresh';
+import { Sample, money, ago, PageHead } from '../../components/Bits';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Sources & costs · TPC Hub' };
 
@@ -9,7 +10,7 @@ export default async function Sources({ searchParams }) {
   const sp = await searchParams, days = Number(sp?.days) === 30 ? 30 : 7;
   const [a, l] = await Promise.all([getAds(days), getLeads(30)]);
   const target = Number(process.env.CPL_TARGET || 60), by = {};
-  for (const x of l.leads) { by[x.source] = by[x.source] || { n: 0, contacted: 0 }; by[x.source].n++; if (x.lastActivity) by[x.source].contacted++; }
+  for (const x of l.leads) { by[x.source] = by[x.source] || { n: 0, contacted: 0 }; by[x.source].n++; if (!uncontacted(x)) by[x.source].contacted++; }
   const ads = [...a.ads].sort((x, y) => y.spend - x.spend);
   const totS = ads.reduce((n, x) => n + x.spend, 0), totL = ads.reduce((n, x) => n + x.leads, 0), cpl = totL ? totS / totL : null;
   const maxCpl = Math.max(target * 2, ...ads.map(x => x.cpl || 0));
@@ -19,13 +20,15 @@ export default async function Sources({ searchParams }) {
     <div className="stack" style={{ gap: 18 }}>
       <PageHead title="Sources & costs" sub={`Where leads come from and what each one costs. Target is ${money(target)} per lead.`}>
         <Sample live={a.live && l.live} />
+        <Refresh at={[a.at, l.at].filter(Boolean).sort()[0] || null} stale={a.stale || l.stale} />
         <div className="seg">{[7, 30].map(d => <Link key={d} href={`/sources?days=${d}`} className={days === d ? 'on' : ''}>Last {d} days</Link>)}</div>
         <a className="btn sec" href="https://adsmanager.facebook.com/adsmanager/manage/ads" target="_blank" rel="noopener">Open Ads Manager</a>
       </PageHead>
-      {a.error && <div className="card" style={{ borderColor: 'var(--red)', fontSize: 13 }}><b>Meta numbers could not load.</b> {a.error}</div>}
+      {a.error && <div className="card alert" style={{ fontSize: 13 }}><b>{a.missing ? 'Meta numbers could not load.' : `Meta isn’t answering, so these ad numbers are from ${ago(a.at)}.`}</b> {a.error} <a href="/connections">How to fix</a></div>}
+      {l.error && <div className="card alert" style={{ fontSize: 13 }}><b>Follow Up Boss isn’t answering{l.at ? `; lead sources are from ${ago(l.at)}` : ''}.</b> {l.error}</div>}
       <div className="stats">
-        <div className="stat"><div className="n">{money(totS)}</div><div className="l">Spend</div></div>
-        <div className="stat"><div className="n">{totL}</div><div className="l">Leads from ads</div></div>
+        <div className="stat"><div className="n">{a.missing ? '–' : money(totS)}</div><div className="l">Spend, last {days} full days</div></div>
+        <div className="stat"><div className="n">{a.missing ? '–' : totL}</div><div className="l">Leads from ads (Meta count)</div></div>
         <div className="stat"><div className="n">{cpl ? money(cpl) : '–'}</div><div className="l">Cost per lead</div>{cpl && <div className={'d ' + (cpl <= target ? 'up' : 'dn')}>{cpl <= target ? 'Under target' : `${money(cpl - target)} over target`}</div>}</div>
         <div className="stat"><div className="n">{problem}</div><div className="l">Ad{problem === 1 ? '' : 's'} needing attention</div></div>
       </div>

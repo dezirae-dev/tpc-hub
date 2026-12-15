@@ -8,11 +8,24 @@ const NAV = [
   { label: 'Marketing', items: [['/approvals', 'Ad approvals', 'approvals'], ['/content', 'Content', 'content'], ['/brainstorm', 'Brainstorm']] },
   { label: 'Leads & reports', items: [['/leads', 'Leads', 'leads'], ['/sources', 'Sources & costs'], ['/traffic', 'Traffic']] },
 ];
-const PAGES = NAV.flatMap(g => g.items.map(([href, label]) => ({ href, label })));
+const EVERY = 5 * 60 * 1000; // auto-refresh while the tab is open
+const ON_RETURN = 60 * 1000; // and when you come back to a tab left alone this long
+const PAGES = [...NAV.flatMap(g => g.items.map(([href, label]) => ({ href, label }))), { href: '/connections', label: 'Connections' }];
 
 export default function Shell({ user, counts = {}, children }) {
-  const path = usePathname(), [open, setOpen] = useState(false), [cmd, setCmd] = useState(false), [pick, setPick] = useState(!user);
+  const path = usePathname(), router = useRouter(), [open, setOpen] = useState(false), [cmd, setCmd] = useState(false), [pick, setPick] = useState(!user);
   useEffect(() => { setOpen(false); }, [path]);
+  // Keep every page current without a manual reload: server pages re-render, client pages (approvals, content) reload their data.
+  const last = useRef(Date.now());
+  useEffect(() => { last.current = Date.now(); }, [path]);
+  useEffect(() => {
+    const pull = () => { if (document.visibilityState !== 'visible') return; last.current = Date.now(); router.refresh(); window.dispatchEvent(new Event('hub:refresh')); };
+    const t = setInterval(() => { if (Date.now() - last.current >= EVERY - 1000) pull(); }, 30000);
+    const back = () => { if (document.visibilityState === 'visible' && Date.now() - last.current > ON_RETURN) pull(); };
+    document.addEventListener('visibilitychange', back); window.addEventListener('focus', back);
+    const mark = () => { last.current = Date.now(); }; window.addEventListener('hub:refresh', mark);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', back); window.removeEventListener('focus', back); window.removeEventListener('hub:refresh', mark); };
+  }, [router]);
   useEffect(() => {
     const k = e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setCmd(c => !c); } };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
@@ -29,6 +42,7 @@ export default function Shell({ user, counts = {}, children }) {
           {g.label && <div className="navgrp">{g.label}</div>}
           {g.items.map(([href, label, key]) => <Link key={href} href={href} className={'navl' + (on(href) ? ' on' : '')}>{label}{key && counts[key] > 0 && <span className={'cnt' + (hot(key) ? ' hot' : '')}>{counts[key]}</span>}</Link>)}
         </div>)}
+        <Link href="/connections" className={'conn' + (counts.broken ? ' bad' : '')}><i />{counts.broken ? `${counts.broken} connection${counts.broken > 1 ? 's' : ''} down` : 'All connections working'}</Link>
         <div className="sidefoot">
           <div className={'uav' + (user === 'Jordana' ? ' j' : '')}>{(user || '?')[0]}</div>
           <div style={{ minWidth: 0 }}><div className="nm">{user || 'Who is this?'}</div>

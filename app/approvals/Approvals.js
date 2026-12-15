@@ -19,12 +19,15 @@ const TABS = [
 ];
 const LABEL = { pending: ['Needs review', 'amber'], changes: ['Changes requested', 'amber'], approved: ['Approved', 'ok'], live: ['Live', 'ok'], paused: ['Ended', ''], rejected: ['Rejected', 'red'] };
 const day = s => (s ? new Date(String(s).length <= 10 ? s + 'T12:00:00' : s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '');
+// Meta's delivery status in plain words (only when it adds something to the badge).
+const metaNote = s => !s || s === 'ACTIVE' ? '' : s === 'NOT_FOUND' ? 'Not in the ad account any more' : 'Meta: ' + String(s).toLowerCase().replace(/_/g, ' ');
 const act = 'https://adsmanager.facebook.com/adsmanager/manage/ads?selected_ad_ids=';
 
 export default function Approvals({ initialTab }) {
   const [pk, setPk] = useState([]), [edits, setEdits] = useState({}), [tab, setTab] = useState(initialTab || 'pending'), [sel, setSel] = useState(null), [who, setWho] = useState(''), [msg, setMsg] = useState(''), [loaded, setLoaded] = useState(false), [q, setQ] = useState(''), [sync, setSync] = useState(null), [syncing, setSyncing] = useState(false);
   const load = (force) => fetch('/api/approvals' + (force ? '?sync=1' : '')).then(r => r.json()).then(d => { setPk(d.packages); setEdits(d.edits); setSync(d.sync || null); setLoaded(true); return d.packages; });
   const resync = async () => { setSyncing(true); try { await load(true); } finally { setSyncing(false); } };
+  useEffect(() => { const r = () => load(); window.addEventListener('hub:refresh', r); return () => window.removeEventListener('hub:refresh', r); }, []);
   useEffect(() => { load(); fetch('/api/whoami').then(r => r.json()).then(j => setWho(j.name || '')); }, []);
   const count = k => pk.filter(p => TABS.find(t => t[0] === k)[2].includes(p.status)).length;
   const rows = useMemo(() => pk.filter(p => TABS.find(t => t[0] === tab)[2].includes(p.status) && (!q || (p.title + ' ' + (p.summary || '')).toLowerCase().includes(q.toLowerCase())))
@@ -58,7 +61,7 @@ export default function Approvals({ initialTab }) {
             return <button key={p.id} className={'ii' + (cur?.id === p.id ? ' on' : '')} onClick={() => setSel(p.id)}>
               <div className="t">{p.title}{(p.rev || 1) > 1 && <span className="badge plain" style={{ fontSize: 10.5 }}>v{p.rev}</span>}</div>
               <div className="m">{[p.campaign && p.adset ? `${p.campaign} › ${p.adset}` : (p.audience || '').split(/[,(]/)[0].slice(0, 48), day(p.updated || p.created)].filter(Boolean).join(' · ')}</div>
-              {tab !== 'pending' && <div style={{ marginTop: 6 }}><span className={'badge ' + c}>{l}</span>{p.stats && <span className="faint" style={{ fontSize: 12, marginLeft: 8 }}>{money(p.stats.spend)} · {p.stats.leads} leads</span>}</div>}
+              {tab !== 'pending' && <div style={{ marginTop: 6 }}><span className={'badge ' + c}>{l}</span>{p.stats && <span className="faint" style={{ fontSize: 12, marginLeft: 8 }}>{money(p.stats.spend)} · {p.stats.leads} leads, all time</span>}{metaNote(p.metaStatus) && <div className={/DISAPPROVED|ISSUES/.test(p.metaStatus) ? 'dn' : 'faint'} style={{ fontSize: 12, marginTop: 4 }}>{metaNote(p.metaStatus)}</div>}</div>}
             </button>;
           })}</div>
           <div className="detail">{cur && <Detail key={cur.id + (cur.rev || 1)} p={cur} edits={edits[cur.id]?.rev === (cur.rev || 1) ? edits[cur.id].items : []} who={who} reload={load} after={after} say={say} />}</div>
@@ -101,7 +104,7 @@ function Detail({ p, edits, who, reload, after, say }) {
           {lp && <div><b>Landing page</b><a href={lp} target="_blank" rel="noopener">{lp.replace(/^https?:\/\/(www\.)?/, '').split('?')[0]}</a></div>}
           {p.form?.name && <div><b>Lead form</b>{p.form.name}</div>}
           {p.budget && <div><b>Budget</b>{String(p.budget)}</div>}
-          {stats && <div><b>Results{stats.asOf ? ` (as of ${day(stats.asOf)})` : ''}</b>{money(stats.spend)} spent · {stats.leads} lead{stats.leads === 1 ? '' : 's'}{stats.leads ? ` · ${money(stats.spend / stats.leads)} each` : ''}</div>}
+          {stats && <div><b>Results, all time{stats.asOf ? ` (as of ${day(stats.asOf)})` : ''}</b>{money(stats.spend)} spent · {stats.leads} lead{stats.leads === 1 ? '' : 's'}{stats.leads ? ` · ${money(stats.spend / stats.leads)} each` : ''}</div>}
           {p.adId && <div><b>Meta</b><a href={act + p.adId} target="_blank" rel="noopener">Open in Ads Manager</a></div>}
         </div>
         {p.status === 'changes' && p.decision?.note && <div className="wait" style={{ background: 'var(--warn-soft)', margin: 0 }}><div><div className="t">Jordana’s note</div><div className="sub" style={{ color: 'var(--fg)' }}>{p.decision.note}</div></div></div>}
