@@ -22,6 +22,7 @@ export default async function Sources({ searchParams }) {
         <div className="seg">{[7, 30].map(d => <Link key={d} href={`/sources?days=${d}`} className={days === d ? 'on' : ''}>Last {d} days</Link>)}</div>
         <a className="btn sec" href="https://adsmanager.facebook.com/adsmanager/manage/ads" target="_blank" rel="noopener">Open Ads Manager</a>
       </PageHead>
+      {a.error && <div className="card" style={{ borderColor: 'var(--red)', fontSize: 13 }}><b>Meta numbers could not load.</b> {a.error}</div>}
       <div className="stats">
         <div className="stat"><div className="n">{money(totS)}</div><div className="l">Spend</div></div>
         <div className="stat"><div className="n">{totL}</div><div className="l">Leads from ads</div></div>

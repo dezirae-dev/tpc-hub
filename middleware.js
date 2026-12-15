@@ -4,6 +4,11 @@ import { sessionToken } from './lib/auth';
 export async function middleware(req) {
   const { pathname } = req.nextUrl;
   if (pathname.startsWith('/login') || pathname.startsWith('/api/login')) return NextResponse.next();
+  // Vercel Cron (sends Authorization: Bearer CRON_SECRET)
+  if (pathname.startsWith('/api/cron/')) {
+    const ok = process.env.CRON_SECRET && req.headers.get('authorization') === 'Bearer ' + process.env.CRON_SECRET;
+    return ok ? NextResponse.next() : new NextResponse('Unauthorized', { status: 401 });
+  }
   // Token API for Claude and scheduled tasks
   if (pathname.startsWith('/api/claude/')) {
     const ok = process.env.HUB_API_TOKEN && req.headers.get('authorization') === 'Bearer ' + process.env.HUB_API_TOKEN;

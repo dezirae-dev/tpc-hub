@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { money } from '../../components/Bits';
+import { money, ago } from '../../components/Bits';
 
 const KEYS = ['primary', 'headline', 'description'], GL = { primary: 'Primary text', headline: 'Headlines', description: 'Descriptions' };
 const uniq = a => [...new Set((a || []).map(x => (x == null ? '' : String(x)).trim()).filter(Boolean))];
@@ -22,8 +22,9 @@ const day = s => (s ? new Date(String(s).length <= 10 ? s + 'T12:00:00' : s).toL
 const act = 'https://adsmanager.facebook.com/adsmanager/manage/ads?selected_ad_ids=';
 
 export default function Approvals({ initialTab }) {
-  const [pk, setPk] = useState([]), [edits, setEdits] = useState({}), [tab, setTab] = useState(initialTab || 'pending'), [sel, setSel] = useState(null), [who, setWho] = useState(''), [msg, setMsg] = useState(''), [loaded, setLoaded] = useState(false), [q, setQ] = useState('');
-  const load = () => fetch('/api/approvals').then(r => r.json()).then(d => { setPk(d.packages); setEdits(d.edits); setLoaded(true); return d.packages; });
+  const [pk, setPk] = useState([]), [edits, setEdits] = useState({}), [tab, setTab] = useState(initialTab || 'pending'), [sel, setSel] = useState(null), [who, setWho] = useState(''), [msg, setMsg] = useState(''), [loaded, setLoaded] = useState(false), [q, setQ] = useState(''), [sync, setSync] = useState(null), [syncing, setSyncing] = useState(false);
+  const load = (force) => fetch('/api/approvals' + (force ? '?sync=1' : '')).then(r => r.json()).then(d => { setPk(d.packages); setEdits(d.edits); setSync(d.sync || null); setLoaded(true); return d.packages; });
+  const resync = async () => { setSyncing(true); try { await load(true); } finally { setSyncing(false); } };
   useEffect(() => { load(); fetch('/api/whoami').then(r => r.json()).then(j => setWho(j.name || '')); }, []);
   const count = k => pk.filter(p => TABS.find(t => t[0] === k)[2].includes(p.status)).length;
   const rows = useMemo(() => pk.filter(p => TABS.find(t => t[0] === tab)[2].includes(p.status) && (!q || (p.title + ' ' + (p.summary || '')).toLowerCase().includes(q.toLowerCase())))
@@ -46,7 +47,8 @@ export default function Approvals({ initialTab }) {
   return (
     <div>
       <div className="phead"><div><h1>Ad approvals</h1><div className="sub">{who === 'Jordana' ? 'Tick the copy you want, edit anything inline, then approve.' : 'Packages go to Jordana for review. Changes she asks for land in Changes requested.'}</div></div>
-        <div className="acts"><div className="search" style={{ width: 240 }}><input placeholder="Search ads" value={q} onChange={e => setQ(e.target.value)} /></div></div></div>
+        <div className="acts">{sync && <span className={sync.ok ? 'faint' : 'dn'} style={{ fontSize: 12 }} title={sync.error || ''}>{sync.ok ? `Meta synced ${ago(sync.at)}` : 'Meta sync failed'}</span>}<button className="btn sec mini" onClick={resync} disabled={syncing}>{syncing ? 'Syncing…' : 'Sync now'}</button><div className="search" style={{ width: 240 }}><input placeholder="Search ads" value={q} onChange={e => setQ(e.target.value)} /></div></div></div>
+      {sync && !sync.ok && <div className="card" style={{ borderColor: 'var(--red)', marginBottom: 12, fontSize: 13 }}><b>Live and Past results are out of date.</b> {sync.error}{sync.lastOk ? ` Last good sync ${ago(sync.lastOk)}.` : ''}</div>}
       <div className="tabs">{TABS.map(([k, t]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => { setTab(k); setSel(null); }}>{t}{count(k) ? <span className="faint" style={{ marginLeft: 6 }}>{count(k)}</span> : null}</button>)}</div>
       {msg && <div className="toast">{msg}</div>}
       {!loaded ? <div className="empty">Loading…</div> : !rows.length ? <div className="card empty">{tab === 'pending' ? 'You’re all caught up. New ad packages appear here when Dezirae sends them.' : 'Nothing here.'}</div> : (

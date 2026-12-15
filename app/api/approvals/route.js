@@ -2,11 +2,14 @@ import { NextResponse } from 'next/server';
 import { who } from '../../../lib/user';
 import { logActivity } from '../../../lib/activity';
 import { listPackages, listDecisions, saveDecisions, getEdits, saveEdits, withStatus, slack } from '../../../lib/approvals';
+import { syncIfStale, syncMeta } from '../../../lib/metaSync';
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(req) {
+  const force = new URL(req.url).searchParams.get('sync') === '1';
+  const sync = await (force ? syncMeta() : syncIfStale()).catch(e => ({ ok: false, error: String(e.message || e), at: Date.now() }));
   const [p, d, e] = await Promise.all([listPackages(), listDecisions(), getEdits()]);
-  return NextResponse.json({ packages: withStatus(p, d), edits: e });
+  return NextResponse.json({ packages: withStatus(p, d), edits: e, sync });
 }
 export async function POST(req) {
   const b = await req.json(); const me = (await who()) || b.by || 'Someone'; b.by = me;
